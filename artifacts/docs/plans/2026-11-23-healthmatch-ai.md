@@ -9,7 +9,7 @@
 | Folder | Contents | In git? |
 |---|---|---|
 | `artifacts/docs/` | Proposal, slides, report brief, this plan | Committed |
-| `artifacts/data/raw/` | The three source zips: `h251dta.zip`, `h250dta.zip`, `illinoissbepuf2026.zip` (already committed, checksums verified) | Committed (6 MB total) |
+| `artifacts/data/raw/` | The three source zips (`h251dta.zip`, `h250dta.zip`, `illinoissbepuf2026.zip`, checksums verified), extracted to `raw/meps/{h251,h250}.dta` and `raw/cms_il_2026/IL*05052026.csv` | Committed (all extracted) |
 | `artifacts/data/processed/` | Tables the pipeline regenerates | Gitignored |
 | `artifacts/data/reference/` | Hand-built lookup tables | Committed |
 | `artifacts/models/` | Model and plan files the UI loads | Committed |
@@ -115,7 +115,7 @@ def test_paths_under_artifacts():
 ```
 
 - [ ] **Step 3: Run `pytest tests/test_download.py -v`.** Expected: FAIL (ImportError).
-- [ ] **Step 4: Implement `paths.py` and `download.py`.** Stream with `requests.get(url, timeout=60)`, write to `<file>.part`, verify, then rename. On a mismatch, delete the file and raise. `main()` creates `RAW` and fetches every source.
+- [ ] **Step 4: Implement `paths.py` and `download.py`.** Stream with `requests.get(url, timeout=60)`, write to `<file>.part`, verify, then rename. On a mismatch, delete the file and raise. After verifying, extract MEPS zips to `RAW / "meps"` and the CMS zip to `RAW / "cms_il_2026"`. `main()` creates `RAW` and fetches every source.
 - [ ] **Step 5: Run `pytest tests/test_download.py -v`, then `python -m healthmatch.download`.** Expected: PASS, and 3 files in `artifacts/data/raw/`.
 - [ ] **Step 6: Commit** the scaffold, the code, and the tests. The zips are already committed; `fetch` must skip them because their checksums match.
 
@@ -125,7 +125,7 @@ def test_paths_under_artifacts():
 
 **Interfaces:**
 - Consumes: `SOURCES` (filenames) and `RAW`.
-- Produces: `load_hc251(raw_dir: Path = RAW) -> pd.DataFrame`, `load_hc250(raw_dir: Path = RAW) -> pd.DataFrame`, and `load_cms(raw_dir: Path = RAW) -> dict[str, pd.DataFrame]` with keys `plans, rates, service_areas, benefits, networks, business_rules`. Each loader reads straight from the zip.
+- Produces: `load_hc251(raw_dir: Path = RAW) -> pd.DataFrame`, `load_hc250(raw_dir: Path = RAW) -> pd.DataFrame`, and `load_cms(raw_dir: Path = RAW) -> dict[str, pd.DataFrame]` with keys `plans, rates, service_areas, benefits, networks, business_rules`. Each loader reads the extracted files.
 
 - [ ] **Step 1: Write failing `@pytest.mark.data` tests.** These values were verified against the raw files on 2026-11-23, except the rates and benefits row counts, which come from the proposal.
 
@@ -145,7 +145,7 @@ def test_cms_contract():
 ```
 
 - [ ] **Step 2: Run it.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Use `pd.read_stata(zipfile.ZipFile(...).open("h251.dta"), convert_categoricals=False)`. CMS: read each `IL<Name>05052026.csv` from the zip with `dtype=str`, mapping the files to the keys above.
+- [ ] **Step 3: Implement.** Use `pd.read_stata(RAW / "meps" / "h251.dta", convert_categoricals=False)`. CMS: read each `RAW / "cms_il_2026" / "IL<Name>05052026.csv"` with `dtype=str`, mapping the files to the keys above.
 - [ ] **Step 4: Run `pytest tests/test_load.py -v`.** Expected: PASS. If a proposal count differs, stop and report it; do not edit the test.
 - [ ] **Step 5: Write `artifacts/DATA.md`**: sources, URLs, sha256 values, download date, file inventory, folder layout, and the contract numbers above. **Commit.**
 
