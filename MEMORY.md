@@ -6,6 +6,11 @@ Newest first. Add an entry whenever the user corrects course or confirms an appr
 
 ## 2026-11-23
 
+### MEPS missing codes corrected by official docs
+Earlier assumption `-1 -7 -8 -9 -15` was wrong. AHRQ 2023 codes are `-1 -2 -7 -8 -10 -15`; -9 never appears
+(verified: 0 cells), -2 is in 41 columns, -10 in 15. Some income columns are truly negative, so "negative = missing"
+is wrong. Lesson: check conventions against the official docs, not memory.
+
 ### The assignment needs ALL task types, not only regression
 The user corrected me when I framed the project as regression only. Every doc, phase and code module covers:
 1. Regression: `TOTEXP23` (2023 total spending, dollars). RQ1.

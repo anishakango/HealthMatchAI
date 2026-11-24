@@ -13,4 +13,6 @@ ID_COLUMNS = frozenset({"DUID", "PID", "DUPERSID", "PANEL", "FAMID23", "RN", "EP
                         "ESTBIDX", "EPRSIDX", "INSURPRIVIDEX", "JOBSIDX"})
 SURVEY_DESIGN = frozenset({"PERWT23F", "VARSTR", "VARPSU"})
 
-MISSING_CODES = (-1, -7, -8, -9, -15)
+# Official MEPS 2023 reserve codes (-9 is not used in 2023). Only these values mean "missing":
+# some income columns (TTLP23X, FAMINC23, POVLEV23, BUSNP23X, SALEP23X, TRSTP23X) hold real negative amounts.
+MISSING_CODES = (-1, -2, -7, -8, -10, -15)

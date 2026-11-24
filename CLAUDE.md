@@ -53,7 +53,11 @@ picking the lowest premium (regret), by care-need tier?
 
 - No leakage: never use spending, same-year utilization counts (`OBTOTV23`, `RXTOT23`...) or insurance
   variables as model inputs. Health status uses round-1 (`*31`) items only.
-- MEPS missing codes `-1 -7 -8 -9 -15` become NaN. Yes/no `1/2` becomes `1/0`.
+- MEPS missing codes are exactly `-1 -2 -7 -8 -10 -15` (no -9 in 2023) and become NaN. Never treat "any
+  negative" as missing: 6 income columns hold real negative dollars. Yes/no `1/2` becomes `1/0`.
+- 456 people have `PERWT23F == 0` (out of scope for weighted results; keep for unweighted modeling).
+- Research notes from official AHRQ / CMS docs: `artifacts/docs/research/`. Codebook URL that works:
+  `meps.ahrq.gov/mepsweb/data_stats/download_data_files_codebook.jsp?PUFId=H251` (or `H250`).
 - Split by household (`DUID`): `GroupShuffleSplit(test_size=0.2, random_state=517)`; CV `GroupKFold(5)`.
   Test set is touched once, at the end.
 - Regression metric MAE (primary), plus RMSE, R2, `PERWT23F`-weighted MAE. Classification: report
