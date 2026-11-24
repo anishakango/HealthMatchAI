@@ -6,6 +6,11 @@ Newest first. Add an entry whenever the user corrects course or confirms an appr
 
 ## 2026-11-23
 
+### The classification tasks are changes from the proposal
+The proposal had only regression (RQ1) and plan ranking (RQ2). The three classification tasks are additions, so the
+PR2.2 report must list them under topic 2 ("differences from your project proposal in terms of data and methods"),
+each with its reason. Keep a running list of every change from the proposal for that section.
+
 ### MEPS missing codes corrected by official docs
 Earlier assumption `-1 -7 -8 -9 -15` was wrong. AHRQ 2023 codes are `-1 -2 -7 -8 -10 -15`; -9 never appears
 (verified: 0 cells), -2 is in 41 columns, -10 in 15. Some income columns are truly negative, so "negative = missing"

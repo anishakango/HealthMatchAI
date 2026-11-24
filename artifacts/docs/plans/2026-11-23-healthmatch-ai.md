@@ -1,3 +1,5 @@
+> **Superseded** by the beginner phase docs in `artifacts/docs/phases/` (2026-11-23). Kept for history only; known error: there are 14 Catastrophic plans, not 8.
+
 # HealthMatch AI Implementation Plan
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
