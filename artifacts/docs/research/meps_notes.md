@@ -120,7 +120,7 @@ Only -1, -7, -8, -15, with the same definitions.
 - `TOTEXP23 = OBVEXP23 + OPTEXP23 + ERTEXP23 + IPTEXP23 + RXEXP23 + DVTEXP23 + HHAEXP23 + HHNEXP23 + VISEXP23 + OTHEXP23` (max absolute difference: $0). [LOCAL]
 - `TOTEXP23 ~= TOTSLF23 + TOTMCR23 + TOTMCD23 + TOTPRV23 + TOTVA23 + TOTTRI23 + TOTOFD23 + TOTSTL23 + TOTWCP23 + TOTOSR23` (max difference $4, rounding). [LOCAL]
 - Codebook: TOTEXP23 label "TOTAL HEALTH CARE EXP 23"; range 0 to $574,675; 2,655 persons (unweighted) have $0. [CB251 TOTEXP23]
-- Computed locally (not an official AHRQ estimate): weighted mean among PERWT23F > 0 = **$7,487**; unweighted mean = $8,536; median of all rows = $1,816. The distribution is heavily right-skewed. [LOCAL]
+- Computed locally (not an official AHRQ estimate): weighted mean among PERWT23F > 0 = **$7,487**; unweighted mean among PERWT23F > 0 = $8,536 (all 18,919 rows: $8,422); median of all rows = $1,816. The distribution is heavily right-skewed. [LOCAL]
 
 ### Charges (TCH) vs payments (EXP)
 - `***TCH23` = total **full established charges** (list price), usually much higher than payments. Not available for RX. **TOTTCH23 excludes prescribed medicines.** "Use caution": charges don't represent actual dollars exchanged. [DOC251 2.5.11 "Charge Variables", Appendix 3]
@@ -305,7 +305,7 @@ General: health status questions were often asked **at the family level** ("does
 - "Non-Key individuals were not given person-level weights and thus do not contribute to person-level national estimates." [DOC251 2.5.1]
 
 ### Why it matters and how a beginner should use it
-1. MEPS is **not a simple random sample**: some domains are sampled at different rates (for example NHIS "partial complete" households are sampled at lower rates), and nonresponse is adjusted. Unweighted means are biased for the U.S. population. Locally, the unweighted mean TOTEXP23 is $8,536 vs a weighted mean of $7,487. [DOC251 3.1, 3.2.5] [LOCAL]
+1. MEPS is **not a simple random sample**: some domains are sampled at different rates (for example NHIS "partial complete" households are sampled at lower rates), and nonresponse is adjusted. Unweighted means are biased for the U.S. population. Locally, the unweighted mean TOTEXP23 among PERWT23F > 0 is $8,536 (all rows: $8,422) vs a weighted mean of $7,487. [DOC251 3.1, 3.2.5] [LOCAL]
 2. **Population estimates** (means, totals, percentages): restrict to PERWT23F > 0 and weight by PERWT23F.
 3. **Standard errors / confidence intervals**: use Taylor series linearization with **strata = VARSTR, PSU = VARPSU, weight = PERWT23F, "with replacement" design**. Expect at least about 100 degrees of freedom for national estimates. Software: R `survey` (svydesign(ids=~VARPSU, strata=~VARSTR, weights=~PERWT23F, nest=TRUE)), Stata `svyset VARPSU [pw=PERWT23F], strata(VARSTR)`, SAS PROC SURVEY*, SUDAAN, SPSS. The doc names the packages; the code lines are standard usage (UNVERIFIED syntax, not quoted from AHRQ). [DOC251 3.8.1]
 4. For medians or other nonlinear statistics, use BRR replicates from file **HC-036BRR** (128 half-sample flags BRR1-BRR128 combined with PERWT23F). When pooling 2023 with years before 2019, use **HC-036** for a common variance structure. [DOC251 3.8, 3.8.2]
