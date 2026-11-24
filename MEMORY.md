@@ -49,3 +49,16 @@ names, commit + push) without waiting. Ask only when blocked or before irreversi
 ### Data lives in artifacts/
 Docs in `artifacts/docs/`, data in `artifacts/data/` (raw zips + extracted files committed; they are small:
 6 MB zipped, 77 MB extracted). Google Cloud storage is not needed.
+
+## Open decisions (from the phase docs; defaults apply until the user decides)
+
+| # | Decision | Default in the phase docs |
+|---|---|---|
+| 1 | 148 rows with unknown age (`AGE23X = -1`) | Drop from modeling (18,771 rows; split 14,997 / 3,774) |
+| 2 | 9 plans have a separate drug deductible ($500 to $8,100) | Ignored by the cost formula |
+| 3 | Primary metric for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 |
+| 4 | Train on all ages or 18 to 64 only | All ages |
+| 5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use a published medical price index |
+| 6 | Dental + vision inside `TOTEXP23` | State as a limitation only |
+| 7 | `plan_features` strategy rule | Lowest 12 x premium + deductible |
+| 8 | Colab Python version | UNVERIFIED; private repo needs a read-only token in Colab Secrets |
