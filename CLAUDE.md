@@ -45,8 +45,14 @@ picking the lowest premium (regret), by care-need tier?
 - Cost sharing: 276 plans use `TEHB ...` (medical + drugs combined) columns, 9 use `MEHB ...`; the CMS column
   `MEHB DED INN TIER1 COINSURNACE` really is misspelled.
 - Joins: plans `PLAN ID` has a `-01` style suffix; rates `PLAN ID` = plans `STANDARD COMPONENT ID`. Service areas
-  join on (`ISSUER ID`, `SERVICE AREA ID`); `COUNTY` looks like `"Cook - 17031"`. Rates `AGE` is `0-14`, `15`..`63`,
-  `64 and over`. County -> rating area map is NOT in the CMS files (needs the CMS rating-area page).
+  join on (`ISSUER ID`, `SERVICE AREA ID`) — area IDs repeat across issuers; `COUNTY` looks like `"Cook - 17031"`.
+  Rates `AGE` is `0-14`, `15`..`63`, `64 and over`. All cost-sharing variants of a plan share one premium.
+- 285 standard plans by metal: Silver 96, Gold 91, Expanded Bronze 83, Bronze 1, Catastrophic 14; PPO 130,
+  HMO 128, POS 27. All 285 have `TEHB INN TIER 1 INDIVIDUAL MOOP`. `ISSUER NAME` is blank in every row.
+- Benefits file has NO copay / coinsurance per service, so the cost model uses plan-level deductible,
+  coinsurance and MOOP only.
+- County -> rating area: `artifacts/data/reference/il_county_rating_area.csv` (102 counties, 13 areas, FIPS
+  matched to the service-area file; source CMS il-gra page). Cook 17031 = area 1, Champaign 17019 = area 9.
 - Sources + sha256 are in the implementation plan (`artifacts/docs/plans/`).
 
 ## Decisions
