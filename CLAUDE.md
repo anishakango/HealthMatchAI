@@ -3,7 +3,8 @@
 IS 517 (Methods of Data Science, UIUC, Fall 2026) class project by Anisha Kango. Predict a person's yearly
 medical spending from their health profile, then rank 2026 Illinois Marketplace plans by total yearly cost.
 
-Read this first. Do not re-derive anything listed under "Settled facts" or "Decisions".
+Read this first, then `MEMORY.md` (corrections and preferences, with the why). Do not re-derive anything
+listed under "Settled facts" or "Decisions". When the user corrects course, add a dated entry to `MEMORY.md`.
 
 ## The spec (source of truth, in this order)
 

@@ -1,0 +1,41 @@
+# Project memory
+
+Things learned while working on HealthMatch AI: scope corrections and working preferences.
+Newest first. Add an entry whenever the user corrects course or confirms an approach.
+`CLAUDE.md` holds the settled facts and decisions; this file holds the why and the history.
+
+## 2026-11-23
+
+### The assignment needs ALL task types, not only regression
+The user corrected me when I framed the project as regression only. Every doc, phase and code module covers:
+1. Regression: `TOTEXP23` (2023 total spending, dollars). RQ1.
+2. Binary classification: any spending (`TOTEXP23 > 0`); 14% of people spend $0.
+3. Multiclass classification: care-need tier low / moderate / high (slide 5: "place each patient on this spectrum").
+4. Binary classification: very high spender, top 10% (`TOTEXP23 >= 20,883`).
+5. Ranking / decision: rank 2026 Illinois plans by `12 x premium + out-of-pocket`, scored by regret. RQ2.
+
+### The slide deck is the primary spec
+`artifacts/docs/HealthMatch AI — Project Proposal (1).pptx` (20 slides + speaker notes) first, `proposal.pdf`
+second. Final deliverable: the PR2.2 report (500 to 1,000 words, PDF, 7 required topics).
+
+### Docs must be beginner-friendly
+The first implementation plan was rejected as "assumes I know everything". The user is new to data science and
+explores the data alongside Claude. Every doc explains each term in plain words with a concrete example.
+Planned docs: `01_data_guide.md` (goal, all 5 tasks with targets and inputs, every file and column), an EDA doc,
+and 5 phase docs (data collection, cleaning, preprocessing + model selection, training + validation, UI).
+
+### Explanations come from official sources
+The user asked for web research (AHRQ MEPS documentation, CMS Public Use File dictionaries) so column
+explanations are accurate, not guessed. Anything not confirmed from an official source is marked UNVERIFIED.
+
+### Do the obvious next step without asking
+"Unzip the files. Why am I spoon-feeding everything?" Do routine follow-through (unzip, create the folders a plan
+names, commit + push) without waiting. Ask only when blocked or before irreversible / outward-facing actions.
+
+### Python best practices
+`src/` package layout, `pyproject.toml`, type hints, small single-purpose modules, specific exceptions,
+`logging`, tests in `tests/`. All paths from `healthmatch.paths`, MEPS columns from `healthmatch.schema`.
+
+### Data lives in artifacts/
+Docs in `artifacts/docs/`, data in `artifacts/data/` (raw zips + extracted files committed; they are small:
+6 MB zipped, 77 MB extracted). Google Cloud storage is not needed.
