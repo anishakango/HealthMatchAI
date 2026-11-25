@@ -491,14 +491,14 @@ If a contract test fails, **do not change the number in the test**. Find out why
 
 ## 5. Milestones
 
-- [ ] **M1.1 Environment.** Done when `pip install -e ".[dev]"` works in `.venv` and `pytest tests/test_schema.py` passes.
-- [ ] **M1.2 Download.** Done when `pytest tests/test_download.py -m "not data"` passes and
+- [x] **M1.1 Environment.** Done when `pip install -e ".[dev]"` works in `.venv` and `pytest tests/test_schema.py` passes.
+- [x] **M1.2 Download.** Done when `pytest tests/test_download.py -m "not data"` passes and
       `python -m healthmatch.download` logs "already present and verified" three times (no download happens).
-- [ ] **M1.3 Load.** Done when `python -m healthmatch.load` logs the 8 shapes listed in the guide's
+- [x] **M1.3 Load.** Done when `python -m healthmatch.load` logs the 8 shapes listed in the guide's
       [file table](../01_data_guide.md#6-every-data-file-we-have).
-- [ ] **M1.4 Contract.** Done when `pytest -m data tests/test_load.py tests/test_download.py` passes, all green.
-- [ ] **M1.5 DATA.md.** Done when `artifacts/DATA.md` exists with URLs, checksums, dates, file list and contract numbers.
-- [ ] **M1.6 Commit.** Done when the code, tests and DATA.md are committed (the raw data is already in git).
+- [x] **M1.4 Contract.** Done when `pytest -m data tests/test_load.py tests/test_download.py` passes, all green.
+- [x] **M1.5 DATA.md.** Done when `artifacts/DATA.md` exists with URLs, checksums, dates, file list and contract numbers.
+- [x] **M1.6 Commit.** Done when the code, tests and DATA.md are committed (the raw data is already in git).
 
 ---
 

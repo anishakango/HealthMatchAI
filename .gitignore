@@ -4,3 +4,4 @@ __pycache__/
 .venv/
 artifacts/data/processed/
 .ruff_cache/
+*.egg-info/

@@ -113,4 +113,5 @@ reports/                   result tables + figures for the PR2.2 report
 - [ ] EDA doc (after the data guide)
 - [x] 5 phase docs in `artifacts/docs/phases/` (code + tests in them were run on the real data: 82 pass).
       Open decisions are listed at the end of the session log in MEMORY.md
-- [ ] Package code (`healthmatch.data_dictionary` partly written; resume after the docs)
+- [x] Phase 1 code: `download.py`, `load.py`, `artifacts/DATA.md`, contract tests (2026-11-25)
+- [ ] Phase 2 to 5 code
