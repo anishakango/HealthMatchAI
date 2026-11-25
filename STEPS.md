@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phase 1, Phase 2 and the EDA doc done (2026-11-25). Next: Phase 3.
+Status: Phases 1 to 3 and the EDA doc done (2026-11-25). Next: Phase 4.
 
 ---
 
@@ -60,24 +60,25 @@ Goal: one tidy row per person, and a clean catalog of the 285 standard Illinois 
 
 Goal: pick the best model per task and feature set using cross-validation only (the test set stays untouched).
 
-- [ ] **3.0 Setup.** Add `scikit-learn` and `xgboost` to `pyproject.toml`.
-- [ ] **3.1 Feature sets.** `demo` (3 columns) and `demo_health` (21), reused from `schema.py`.
-- [ ] **3.2 Rows to model.** Leave out the 148 unknown ages (18,771 rows, SUMMARY M9); all ages 0 to 85
+- [x] **3.0 Setup.** Add `scikit-learn` and `xgboost` to `pyproject.toml`.
+- [x] **3.1 Feature sets.** `demo` (3 columns) and `demo_health` (21), reused from `schema.py`.
+- [x] **3.2 Rows to model.** Leave out the 148 unknown ages (18,771 rows, SUMMARY M9); all ages 0 to 85
       (M10). Train unweighted.
-- [ ] **3.3 Household split.** `GroupShuffleSplit(test_size=0.2, random_state=517)` on `DUID`: 14,997 training /
-      3,774 test rows (default rows). Recompute cutoffs on training rows: about $641 / $4,373 / $20,616.
-- [ ] **3.4 `src/healthmatch/features.py`.** `modeling_rows`, `split`, `make_preprocessor` (median fill inside
+- [x] **3.3 Household split.** `GroupShuffleSplit(test_size=0.2, random_state=517)` on `DUID`: 14,997 training /
+      3,774 test rows (default rows). Recompute cutoffs on training rows: exactly $641 / $4,373 / $20,616 (2026-11-25).
+- [x] **3.4 `src/healthmatch/features.py`.** `modeling_rows`, `split`, `make_preprocessor` (median fill inside
       the pipeline).
-- [ ] **3.5 Class imbalance.** Grid tries `class_weight="balanced"` and XGBoost `scale_pos_weight`.
-- [ ] **3.6 Models and metrics.** Baseline, Ridge / Logistic, Random Forest, XGBoost with small grids;
+- [x] **3.5 Class imbalance.** Grid tries `class_weight="balanced"` and XGBoost `scale_pos_weight`.
+- [x] **3.6 Models and metrics.** Baseline, Ridge / Logistic, Random Forest, XGBoost with small grids;
       primary metrics MAE / ROC AUC / macro F1 / F1 (O3).
-- [ ] **3.7 `src/healthmatch/select.py`.** `GroupKFold(5)` cross-validation. Outputs `reports/cv_results.csv`
+- [x] **3.7 `src/healthmatch/select.py`.** `GroupKFold(5)` cross-validation. Outputs `reports/cv_results.csv`
       (32 rows), `reports/selection.json`, `artifacts/models/cutoffs.json`.
-- [ ] **3.8 Winner rule.** Best primary score; simpler model wins if within one standard deviation; warn if the
+- [x] **3.8 Winner rule.** Best primary score; simpler model wins if within one standard deviation; warn if the
       baseline ties.
-- [ ] **3.9 Tests.** `test_features.py`, `test_select.py`.
-- [ ] **3.10 Sanity read.** Write down per task: did `demo_health` beat `demo`, did any model beat the baseline.
-- [ ] **3.11 Commit** code, tests, `reports/`.
+- [x] **3.9 Tests.** `test_features.py`, `test_select.py`.
+- [x] **3.10 Sanity read.** Write down per task: did `demo_health` beat `demo`, did any model beat the baseline.
+      Done 2026-11-25: `reports/phase3_selection.md` (yes and yes in all 4 tasks).
+- [x] **3.11 Commit** code, tests, `reports/`.
 
 ## Phase 4: Training and validation ([doc](artifacts/docs/phases/phase4_training_and_validation.md))
 

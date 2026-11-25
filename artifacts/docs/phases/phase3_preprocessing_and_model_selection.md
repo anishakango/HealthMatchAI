@@ -479,7 +479,7 @@ def test_real_split_sizes_and_train_cutoffs():
     assert (len(train), len(test)) == (14997, 3774)   # computed 2026-11-23, scikit-learn 1.8.0
     assert not set(train.DUID) & set(test.DUID)
     c = fit_cutoffs(train.TOTEXP23)
-    assert c.tier_low_max == 641 and 4372 < c.tier_mid_max < 4373 and c.very_high_min == 20616
+    assert c.tier_low_max == 641 and c.tier_mid_max == 4373 and c.very_high_min == 20616
 ```
 
 ### `tests/test_select.py`
@@ -536,15 +536,15 @@ def test_restore_params_round_trip():
 
 ## 5. Milestones
 
-- [ ] **M3.1 Features.** Done when `test_features.py` passes, including 18,771 modeling rows, a
+- [x] **M3.1 Features.** Done when `test_features.py` passes, including 18,771 modeling rows, a
       14,997 / 3,774 split with no shared household, and training cutoffs $641 / about $4,373 / $20,616.
-- [ ] **M3.2 Selection code.** Done when `test_select.py` passes on the synthetic data.
-- [ ] **M3.3 Real run.** Done when `python -m healthmatch.select` writes `reports/cv_results.csv` with 32 rows,
+- [x] **M3.2 Selection code.** Done when `test_select.py` passes on the synthetic data.
+- [x] **M3.3 Real run.** Done when `python -m healthmatch.select` writes `reports/cv_results.csv` with 32 rows,
       `reports/selection.json` with 4 tasks x 2 feature sets, and `artifacts/models/cutoffs.json`.
-- [ ] **M3.4 Sanity read.** Done when you have written down, per task, whether `demo_health` beat `demo` in
+- [x] **M3.4 Sanity read.** Done when you have written down, per task, whether `demo_health` beat `demo` in
       cross-validation and whether any model beat the baseline. (A first hint for RQ1; the real answer is the
       test score in phase 4.)
-- [ ] **M3.5 Commit.** Code, tests and `reports/` committed.
+- [x] **M3.5 Commit.** Code, tests and `reports/` committed.
 
 ---
 

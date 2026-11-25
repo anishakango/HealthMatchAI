@@ -44,7 +44,7 @@ Status words:
 | C15 | A plan with no premium in the person's rating area and age band is dropped, never borrowed from another area | Settled | No made-up prices | `eligibility.eligible_plans` |
 | C16 | Catastrophic plans only for age under 30 | Settled | Hardship exemption cannot be checked | `eligibility.CATASTROPHIC_MAX_AGE` |
 | C17 | Unknown county gives an empty plan list and a warning, not a crash | Settled | UI shows a message instead | `eligibility.eligible_plans` |
-| C19 | Tier and very-high cutoffs are computed with `numpy.quantile` (linear interpolation), not pandas `Series.quantile` | Settled (2026-11-25) | pandas 2.3.3 returns $4,406.999999999978 for the 2/3 point, whose exact value is $4,407 (position 12,612 of 18,918 lands on a real person). That one-cent rounding error moved 1 person (who spent exactly $4,407) into the high tier. numpy gives exactly $4,407 on numpy 2.4.1 and 2.5.5 | `targets.fit_cutoffs` |
+| C19 | Tier and very-high cutoffs are computed **exactly with fractions** (`targets.exact_quantile`, same linear-interpolation rule as numpy), not with floats | Settled (2026-11-25, revised the same day) | pandas 2.3.3 returns $4,406.999999999978 for the 2/3 point, whose exact value is $4,407 (position 12,612 of 18,918 lands on a real person). That one-cent rounding error moved 1 person (who spent exactly $4,407) into the high tier. Then numpy gave $4,372.999999999996 for the training 2/3 point (exactly $4,373). Fractions give the exact value on every version | `targets.fit_cutoffs`, `targets.exact_quantile` |
 | C18 | Plan tables go to `artifacts/models/` (committed); `persons.parquet` goes to `artifacts/data/processed/` (gitignored, regenerated) | Settled | The UI loads the plan tables | `clean_cms`, `clean_meps` |
 
 ## 2b. Exploratory analysis (EDA)
@@ -81,6 +81,8 @@ Status words:
 | M8 | Train unweighted; also report a survey-weighted MAE | Settled | Standard for prediction; weighted number describes the U.S. | `select.py`, `evaluate.py` |
 | M9 | The 148 unknown-age people are left out of modeling: 18,771 rows, split 14,997 / 3,774 | **User, 2026-11-25** | A model cannot use a row with no age; guessing an age would invent data. They stay in the person table (C5) | `features.modeling_rows` |
 | M10 | Train on all ages 0 to 85 (the plan simulation and app still use 18 to 64 only) | **User, 2026-11-25** | More data; slide 14 asks for errors by age group. Nearly all children are blank on the adult condition questions (3,621 of 3,648; filled with "no") | `features.modeling_rows` |
+| M12 | Phase 3 winners (`demo_health` / `demo`): spend RF log1p / Ridge log1p; any_spend RF / RF; tier Logistic / Logistic; very_high RF / Logistic | Result (2026-11-25) | One-spread rule picked the simpler model where XGBoost was only slightly better. Details: `reports/phase3_selection.md` | `reports/selection.json` |
+| M13 | Training cutoffs (exact): $641 / $4,373 / $20,616; training tiers 5,000 / 4,998 / 4,999; very high 1,501 | Result (2026-11-25) | Computed on the 14,997 training rows only (T6) | `artifacts/models/cutoffs.json` |
 | M11 | Primary metrics | **Default**: MAE / ROC AUC / macro F1 / F1 for tasks 1 / 2 / 3 / 4 | Metrics a "always say the common answer" model cannot fool | `select.PRIMARY` |
 
 ## 5. Evaluation, cost model and RQ2 (phase 4)
@@ -129,6 +131,7 @@ Status words:
 |---|---|---|---|
 | O2 | Add the separate drug deductible of the 9 MEHB plans to the cost rule? | Ignore, store it only | Phase 4 |
 | O3 | Primary metrics for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 | Phase 3 |
+| O11 | Spending prediction used to rank plans (RQ2): every regression winner is a log-target model, which predicts near a "typical" value and too low for big spenders | Use the task 1 winner as is; check in phase 4 whether it biases plan choice, and compare with a raw-dollar model if it does | Phase 4 |
 | O5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use an official medical price index | Phase 4 |
 | O6 | Dental and vision inside `TOTEXP23` | Limitation only (optional extra run without them) | Phase 4 |
 | O7 | `plan_features` rule | 12 x premium + deductible (alternative: + MOOP) | Phase 4 |
@@ -138,6 +141,9 @@ Status words:
 
 ## 9. Decision log (newest first)
 
+- **2026-11-25** Phase 3 run: 32 cross-validated rows, `demo_health` beats `demo` in all 4 tasks and every task
+  beats its baseline (M12, `reports/phase3_selection.md`). New open decision O11 (log-target winner and RQ2).
+  Cutoffs now exact with fractions (C19 revised); training labels unchanged, so no rerun was needed.
 - **2026-11-25** EDA doc written (`artifacts/docs/02_eda.md`, 6 figures). Findings that matter: Silver plans
   cost more than Gold at the median in Cook and Champaign; 56 of 102 counties have only 9 plans at age 45;
   top 10% of spenders hold 63.8% of dollars. No data problems found (X1 to X4).

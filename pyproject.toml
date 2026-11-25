@@ -7,7 +7,7 @@ name = "healthmatch"
 version = "0.1.0"
 description = "Predict yearly medical spending (MEPS 2023) and rank 2026 Illinois Marketplace plans by total yearly cost."
 requires-python = ">=3.12"
-dependencies = ["matplotlib>=3.9", "pandas>=2.2", "pyarrow>=17", "requests>=2.32"]
+dependencies = ["matplotlib>=3.9", "pandas>=2.2", "pyarrow>=17", "requests>=2.32", "scikit-learn>=1.5", "xgboost>=2.1"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]

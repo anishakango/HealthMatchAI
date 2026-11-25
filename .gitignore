@@ -5,3 +5,4 @@ __pycache__/
 artifacts/data/processed/
 .ruff_cache/
 *.egg-info/
+reports/*.log

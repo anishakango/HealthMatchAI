@@ -16,6 +16,14 @@ line in its decision log. When a step finishes, tick it in `STEPS.md` with the d
 User: "begin with leaving those ages unknown." The 148 people with `AGE23X == -1` stay in the person table with
 age and region NaN; no age is guessed (SUMMARY C5). Whether phase 3 leaves them out of modeling is open (O1).
 
+### Float cutoffs bit twice: now exact
+After the pandas fix, numpy gave $4,372.999999999996 for the training 2/3 point (exactly $4,373). Cutoffs are
+now computed with fractions (`targets.exact_quantile`). Lesson: for thresholds that people are sorted by, compute
+exactly; do not trust float quantiles near whole-dollar values.
+
+### Phase 3 finding to carry into phase 4
+All regression winners use the log target, which under-predicts big spenders. Check its effect on RQ2 (O11).
+
 ### O1 and O4 decided: defaults
 User chose the defaults: the 148 unknown-age people are left out of modeling (18,771 rows), and models train on
 all ages 0 to 85. Recorded as SUMMARY M9 and M10.
