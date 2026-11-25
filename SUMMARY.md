@@ -47,6 +47,15 @@ Status words:
 | C19 | Tier and very-high cutoffs are computed with `numpy.quantile` (linear interpolation), not pandas `Series.quantile` | Settled (2026-11-25) | pandas 2.3.3 returns $4,406.999999999978 for the 2/3 point, whose exact value is $4,407 (position 12,612 of 18,918 lands on a real person). That one-cent rounding error moved 1 person (who spent exactly $4,407) into the high tier. numpy gives exactly $4,407 on numpy 2.4.1 and 2.5.5 | `targets.fit_cutoffs` |
 | C18 | Plan tables go to `artifacts/models/` (committed); `persons.parquet` goes to `artifacts/data/processed/` (gitignored, regenerated) | Settled | The UI loads the plan tables | `clean_cms`, `clean_meps` |
 
+## 2b. Exploratory analysis (EDA)
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| X1 | EDA numbers and figures come from one command, `python -m healthmatch.eda`; figures saved in `artifacts/docs/figures/eda/` and committed | Settled (2026-11-25) | The doc's numbers can be rebuilt and checked | `eda.py`, `02_eda.md` |
+| X2 | EDA tables are unweighted except the weighted mean; adults-only for condition tables | Settled (2026-11-25) | Children were not asked most condition questions | `eda.py` |
+| X3 | `matplotlib` added now (phase 4 had planned it) | Settled (2026-11-25) | Needed for the EDA charts | `pyproject.toml` |
+| X4 | Plain-word labels (`CONDITION_LABELS` etc.) added to `schema.py` now, exactly as phase 5 step 1 defines them | Settled (2026-11-25) | Charts need them; one definition for EDA and app | `schema.py` |
+
 ## 3. Targets (tasks 1 to 4)
 
 | # | Decision | Status | Why | Applied in |
@@ -70,8 +79,8 @@ Status words:
 | M6 | Class imbalance: try `class_weight="balanced"` and XGBoost `scale_pos_weight`; cross-validation decides | Settled | 86/14 and 90/10 splits | `select.py` |
 | M7 | Winner = best primary score; a simpler model within one standard deviation wins ("one standard error rule") | Settled | Differences smaller than fold-to-fold wobble are luck | `select.py` |
 | M8 | Train unweighted; also report a survey-weighted MAE | Settled | Standard for prediction; weighted number describes the U.S. | `select.py`, `evaluate.py` |
-| M9 | Unknown-age rows in modeling | **Open** (default: leave them out, 18,771 rows, split 14,997 / 3,774) | See open decision O1 | `features.modeling_rows` |
-| M10 | Ages used for training | **Default**: all ages 0 to 85 | More data; slide 14 asks for errors by age group | `features.modeling_rows` |
+| M9 | The 148 unknown-age people are left out of modeling: 18,771 rows, split 14,997 / 3,774 | **User, 2026-11-25** | A model cannot use a row with no age; guessing an age would invent data. They stay in the person table (C5) | `features.modeling_rows` |
+| M10 | Train on all ages 0 to 85 (the plan simulation and app still use 18 to 64 only) | **User, 2026-11-25** | More data; slide 14 asks for errors by age group. Nearly all children are blank on the adult condition questions (3,621 of 3,648; filled with "no") | `features.modeling_rows` |
 | M11 | Primary metrics | **Default**: MAE / ROC AUC / macro F1 / F1 for tasks 1 / 2 / 3 / 4 | Metrics a "always say the common answer" model cannot fool | `select.PRIMARY` |
 
 ## 5. Evaluation, cost model and RQ2 (phase 4)
@@ -110,7 +119,7 @@ Status words:
 | Added task 4, top-10% spender | A few very costly people drive most of the regression error |
 | Missing codes corrected to the official 2023 list (no `-9`) | AHRQ documentation |
 | Hand-built county to rating area table | CMS files do not include it |
-| 148 unknown-age people kept with age unknown, not guessed | Reason UNVERIFIED in MEPS docs; guessing would invent data |
+| 148 unknown-age people kept in the table with age unknown, left out of modeling | Reason UNVERIFIED in MEPS docs; guessing would invent data |
 | Drug deductibles of 9 plans not modeled (default) | Simplification of the cost rule |
 | The $8,000 "Patient A" on slide 16 is an invented illustration, not model output | Must be labeled so in the report |
 
@@ -118,10 +127,8 @@ Status words:
 
 | # | Question | Default now | Needed by |
 |---|---|---|---|
-| O1 | The 148 unknown-age people in **modeling**: leave them out, or keep them with age unknown and let the model fill it? (Phase 2 already keeps them in the table with age unknown, C5) | Leave them out of modeling (18,771 rows) | Phase 3 |
 | O2 | Add the separate drug deductible of the 9 MEHB plans to the cost rule? | Ignore, store it only | Phase 4 |
 | O3 | Primary metrics for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 | Phase 3 |
-| O4 | Train on all ages or 18 to 64 only | All ages | Phase 3 |
 | O5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use an official medical price index | Phase 4 |
 | O6 | Dental and vision inside `TOTEXP23` | Limitation only (optional extra run without them) | Phase 4 |
 | O7 | `plan_features` rule | 12 x premium + deductible (alternative: + MOOP) | Phase 4 |
@@ -131,6 +138,11 @@ Status words:
 
 ## 9. Decision log (newest first)
 
+- **2026-11-25** EDA doc written (`artifacts/docs/02_eda.md`, 6 figures). Findings that matter: Silver plans
+  cost more than Gold at the median in Cook and Champaign; 56 of 102 counties have only 9 plans at age 45;
+  top 10% of spenders hold 63.8% of dollars. No data problems found (X1 to X4).
+- **2026-11-25** User: go with the defaults for O1 (leave the 148 unknown ages out of modeling, M9) and O4 (train
+  on all ages, M10). Both removed from the open list.
 - **2026-11-25** Phase 2 built and checked (41 tests pass). Outputs: `persons.parquet` (18,919 x 31),
   `plan_catalog.parquet` (285 plans), `rates.parquet` (26,571 rows), `service_areas.parquet` (367 rows).
 - **2026-11-25** Correction (C19, T4): all-rows tier cutoff is exactly $4,407, so moderate is $641 to $4,407

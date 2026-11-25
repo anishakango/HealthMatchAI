@@ -16,6 +16,10 @@ line in its decision log. When a step finishes, tick it in `STEPS.md` with the d
 User: "begin with leaving those ages unknown." The 148 people with `AGE23X == -1` stay in the person table with
 age and region NaN; no age is guessed (SUMMARY C5). Whether phase 3 leaves them out of modeling is open (O1).
 
+### O1 and O4 decided: defaults
+User chose the defaults: the 148 unknown-age people are left out of modeling (18,771 rows), and models train on
+all ages 0 to 85. Recorded as SUMMARY M9 and M10.
+
 ### Tier cutoff count corrected by one person
 The 'settled' tier counts 6,310 / 6,302 / 6,307 came from a pandas 2.3.3 rounding error (2/3 point computed as
 $4,406.999999999978; exact value $4,407). The new venv has pandas 3.1.1, which exposed it when the contract test

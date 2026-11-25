@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phase 1 and Phase 2 done (2026-11-25). Next: EDA doc, then Phase 3.
+Status: Phase 1, Phase 2 and the EDA doc done (2026-11-25). Next: Phase 3.
 
 ---
 
@@ -51,8 +51,10 @@ Goal: one tidy row per person, and a clean catalog of the 285 standard Illinois 
 
 ## EDA doc (after phase 2)
 
-- [ ] **EDA.1** Write the beginner exploratory data analysis doc: distributions of spending, conditions, age,
+- [x] **EDA.1** (2026-11-25) Write the beginner exploratory data analysis doc: distributions of spending, conditions, age,
       missing answers, tiers; plans by metal level and county. Uses `persons.parquet` and the plan catalog.
+      Done: `src/healthmatch/eda.py` (`python -m healthmatch.eda`), `artifacts/docs/02_eda.md`, 6 figures in
+      `artifacts/docs/figures/eda/`, `tests/test_eda.py`.
 
 ## Phase 3: Preprocessing and model selection ([doc](artifacts/docs/phases/phase3_preprocessing_and_model_selection.md))
 
@@ -60,8 +62,8 @@ Goal: pick the best model per task and feature set using cross-validation only (
 
 - [ ] **3.0 Setup.** Add `scikit-learn` and `xgboost` to `pyproject.toml`.
 - [ ] **3.1 Feature sets.** `demo` (3 columns) and `demo_health` (21), reused from `schema.py`.
-- [ ] **3.2 Rows to model.** Apply open decision O1 (default: leave out the 148 unknown ages, 18,771 rows) and
-      O4 (default: all ages). Train unweighted.
+- [ ] **3.2 Rows to model.** Leave out the 148 unknown ages (18,771 rows, SUMMARY M9); all ages 0 to 85
+      (M10). Train unweighted.
 - [ ] **3.3 Household split.** `GroupShuffleSplit(test_size=0.2, random_state=517)` on `DUID`: 14,997 training /
       3,774 test rows (default rows). Recompute cutoffs on training rows: about $641 / $4,373 / $20,616.
 - [ ] **3.4 `src/healthmatch/features.py`.** `modeling_rows`, `split`, `make_preprocessor` (median fill inside
@@ -106,7 +108,7 @@ Goal: a local web page where someone enters a health profile and sees prediction
 
 - [ ] **5.0 Setup.** Optional `app` extra with `streamlit` in `pyproject.toml`; `pip install -e ".[app]"`;
       `pip freeze > requirements.txt`.
-- [ ] **5.1 Labels in `schema.py`.** Plain-word label for every input column.
+- [x] **5.1 Labels in `schema.py`.** (2026-11-25, added early for the EDA charts) Plain-word label for every input column.
 - [ ] **5.2 Inputs.** Age 18 to 64, sex, county (102), 13 conditions, 2 health ratings, 3 limitations.
 - [ ] **5.3 Outputs.** Predicted spending, chance of any spending, care tier, high-spender risk, top 3 plans,
       savings vs lowest premium, disclaimer top and bottom.

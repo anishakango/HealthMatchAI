@@ -24,3 +24,14 @@ WEIGHT = "PERWT23F"         # survey weight: how many Americans this person stan
 YES_NO = [*CONDITIONS, "ADLHLP31", "IADLHP31", "ACTLIM31"]    # 1 yes / 2 no in the raw file
 RATINGS = ["RTHLTH31", "MNHLTH31"]                             # 1 excellent ... 5 poor, kept as numbers
 HC250_EXCHANGE = "STEXCH"   # HC-250: coverage bought on a Marketplace (1 yes, 2 no)
+
+# Plain-word labels (phase 5 step 1, added early for the EDA charts).
+CONDITION_LABELS: dict[str, str] = dict(zip(CONDITIONS, (
+    "Diabetes", "High blood pressure", "Coronary heart disease", "Angina", "Heart attack (ever)",
+    "Other heart disease", "Stroke", "Emphysema", "Chronic bronchitis (last 12 months)", "Asthma",
+    "Arthritis", "Cancer (ever)", "High cholesterol"), strict=True))
+STATUS_LABELS: dict[str, str] = dict(zip(HEALTH_STATUS, (
+    "Physical health rating", "Mental health rating", "Needs help with daily activities",
+    "Needs help with everyday tasks", "Health limits work or school"), strict=True))
+DEMOGRAPHIC_LABELS: dict[str, str] = dict(zip(DEMOGRAPHICS, ("Age", "Sex", "Region"), strict=True))
+RATING_LABELS = {1: "Excellent", 2: "Very good", 3: "Good", 4: "Fair", 5: "Poor"}
