@@ -100,6 +100,8 @@ reports/                   result tables + figures for the PR2.2 report
   tests in `tests/`. Run with `python -m healthmatch.<module>`.
 - Do obvious follow-through without asking (unzip, create folders the plan names, commit + push routine work).
   Ask only when blocked or before irreversible / outward-facing actions.
+- Push with `.venv` active (`source .venv/bin/activate`): a pre-push hook runs `pytest` from PATH, and the
+  system Python lacks the project packages (matplotlib), so the push fails otherwise.
 - Commits: repo-local identity is already set (Anisha Kango, GitHub noreply). End messages with
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Push to `origin main`.
 - Repo is private (graded coursework). Use only public, de-identified data. No secrets in the repo.
