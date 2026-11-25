@@ -16,3 +16,11 @@ SURVEY_DESIGN = frozenset({"PERWT23F", "VARSTR", "VARPSU"})
 # Official MEPS 2023 reserve codes (-9 is not used in 2023). Only these values mean "missing":
 # some income columns (TTLP23X, FAMINC23, POVLEV23, BUSNP23X, SALEP23X, TRSTP23X) hold real negative amounts.
 MISSING_CODES = (-1, -2, -7, -8, -10, -15)
+
+# Keys, weight and recode groups used by cleaning (phase 2).
+PERSON_ID = "DUPERSID"      # unique person key (text, 10 characters)
+HOUSEHOLD_ID = "DUID"       # household key; used to split train/test so a family stays together
+WEIGHT = "PERWT23F"         # survey weight: how many Americans this person stands for
+YES_NO = [*CONDITIONS, "ADLHLP31", "IADLHP31", "ACTLIM31"]    # 1 yes / 2 no in the raw file
+RATINGS = ["RTHLTH31", "MNHLTH31"]                             # 1 excellent ... 5 poor, kept as numbers
+HC250_EXCHANGE = "STEXCH"   # HC-250: coverage bought on a Marketplace (1 yes, 2 no)

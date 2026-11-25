@@ -44,6 +44,7 @@ Status words:
 | C15 | A plan with no premium in the person's rating area and age band is dropped, never borrowed from another area | Settled | No made-up prices | `eligibility.eligible_plans` |
 | C16 | Catastrophic plans only for age under 30 | Settled | Hardship exemption cannot be checked | `eligibility.CATASTROPHIC_MAX_AGE` |
 | C17 | Unknown county gives an empty plan list and a warning, not a crash | Settled | UI shows a message instead | `eligibility.eligible_plans` |
+| C19 | Tier and very-high cutoffs are computed with `numpy.quantile` (linear interpolation), not pandas `Series.quantile` | Settled (2026-11-25) | pandas 2.3.3 returns $4,406.999999999978 for the 2/3 point, whose exact value is $4,407 (position 12,612 of 18,918 lands on a real person). That one-cent rounding error moved 1 person (who spent exactly $4,407) into the high tier. numpy gives exactly $4,407 on numpy 2.4.1 and 2.5.5 | `targets.fit_cutoffs` |
 | C18 | Plan tables go to `artifacts/models/` (committed); `persons.parquet` goes to `artifacts/data/processed/` (gitignored, regenerated) | Settled | The UI loads the plan tables | `clean_cms`, `clean_meps` |
 
 ## 3. Targets (tasks 1 to 4)
@@ -53,7 +54,7 @@ Status words:
 | T1 | All 5 tasks are required: regression, any-spend binary, 3-tier multiclass, very-high binary, plan ranking | Settled (user) | Assignment needs all task types | everywhere |
 | T2 | Task 1 target `TOTEXP23`, 2023 dollars, all payers | Settled | Proposal | `targets.TASKS` |
 | T3 | Task 2 `any_spend = TOTEXP23 > 0` (14.0% are 0) | Settled | Two-part nature of spending | `targets.add_targets` |
-| T4 | Task 3 tiers = thirds of spending: low / moderate / high (all rows: <= $640, $641 to $4,406, >= $4,407) | Settled | Slide 5 "place each patient on this spectrum" | `targets.fit_cutoffs` |
+| T4 | Task 3 tiers = thirds of spending: low / moderate / high (all rows: <= $640, $641 to $4,407, >= $4,408; 6,310 / 6,303 / 6,306 people) | Settled (corrected 2026-11-25) | Slide 5 "place each patient on this spectrum" | `targets.fit_cutoffs` |
 | T5 | Task 4 `very_high = TOTEXP23 >= floor(90th percentile)` = $20,883 on all rows (1,893 people) | Settled | Matches slide 5; `>= 20,883.40` would give 1,892 | `targets.fit_cutoffs` |
 | T6 | Cutoffs for modeling are recomputed on **training rows only** (expected $641 / about $4,373 / $20,616) | Settled | Using test rows would leak | phase 3 `select.py`, `cutoffs.json` |
 
@@ -130,6 +131,12 @@ Status words:
 
 ## 9. Decision log (newest first)
 
+- **2026-11-25** Phase 2 built and checked (41 tests pass). Outputs: `persons.parquet` (18,919 x 31),
+  `plan_catalog.parquet` (285 plans), `rates.parquet` (26,571 rows), `service_areas.parquet` (367 rows).
+- **2026-11-25** Correction (C19, T4): all-rows tier cutoff is exactly $4,407, so moderate is $641 to $4,407
+  and high is $4,408 or more; counts 6,310 / 6,303 / 6,306 (was 6,302 / 6,307 because of a pandas rounding
+  error). Updated in CLAUDE.md, the data guide, phase 2 doc, tests. Phase 3's training cutoffs may move the
+  same way; re-check them when phase 3 runs.
 - **2026-11-25** User: decisions go in `SUMMARY.md`, steps for all phases in `STEPS.md`; both kept up to date.
 - **2026-11-25** User: begin by leaving the 148 unknown ages unknown (C5). Phase 2 keeps them with age and
   region NaN. Whether phase 3 leaves them out of modeling is O1.

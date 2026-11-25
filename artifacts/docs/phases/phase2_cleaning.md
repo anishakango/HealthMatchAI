@@ -214,7 +214,7 @@ all come from `TOTEXP23`:
 |---|---|---|---|
 | 1 Regression | `TOTEXP23` | dollars, as is | median $1,816, mean $8,422 |
 | 2 Binary | `any_spend` | `1` if `TOTEXP23 > 0` | 2,655 people (14.0%) are 0 |
-| 3 Multiclass | `tier` | `0` low if `<= 1/3 point`, `1` moderate if `<= 2/3 point`, else `2` high | cutoffs $640 / $4,407; 6,310 / 6,302 / 6,307 |
+| 3 Multiclass | `tier` | `0` low if `<= 1/3 point`, `1` moderate if `<= 2/3 point`, else `2` high | cutoffs $640 / $4,407; 6,310 / 6,303 / 6,306 |
 | 4 Binary | `very_high` | `1` if `TOTEXP23 >= floor(90th percentile)` | cutoff $20,883; 1,893 people |
 
 Task 5 (plan ranking) has no learned target; it uses `TOTEXP23` and the plan catalog (phase 4).
@@ -598,9 +598,9 @@ def test_all_rows_cutoffs_match_claude_md():
     from healthmatch.load import load_hc251
     spend = load_hc251(columns=["TOTEXP23"]).TOTEXP23
     c = fit_cutoffs(spend)
-    assert c.tier_low_max == 640 and 4406 < c.tier_mid_max < 4407 and c.very_high_min == 20883
+    assert c.tier_low_max == 640 and c.tier_mid_max == 4407 and c.very_high_min == 20883
     out = add_targets(spend.to_frame(), c)
-    assert out.tier.value_counts().sort_index().tolist() == [6310, 6302, 6307]
+    assert out.tier.value_counts().sort_index().tolist() == [6310, 6303, 6306]
     assert out.very_high.sum() == 1893
 ```
 
@@ -727,16 +727,16 @@ Also check by hand once: plan `11574IL0010052` in rating area 1 at age 45 costs 
 
 ## 5. Milestones
 
-- [ ] **M2.1 Schema.** Done when the new names are in `schema.py` and `pytest tests/test_schema.py` still passes.
-- [ ] **M2.2 Person table.** Done when `python -m healthmatch.clean_meps` writes `persons.parquet` and
+- [x] **M2.1 Schema.** Done when the new names are in `schema.py` and `pytest tests/test_schema.py` still passes.
+- [x] **M2.2 Person table.** Done when `python -m healthmatch.clean_meps` writes `persons.parquet` and
       `test_clean_meps.py` passes (including the data test: 18,919 rows, 148 unknown ages, 456 zero weights).
-- [ ] **M2.3 Targets.** Done when `test_targets.py` passes: all-rows cutoffs $640 / about $4,407 / $20,883 and
-      counts 6,310 / 6,302 / 6,307 and 1,893.
-- [ ] **M2.4 Plan catalog.** Done when `python -m healthmatch.clean_cms` writes the three parquet files and
+- [x] **M2.3 Targets.** Done when `test_targets.py` passes: all-rows cutoffs $640 / $4,407 / $20,883 and
+      counts 6,310 / 6,303 / 6,306 and 1,893.
+- [x] **M2.4 Plan catalog.** Done when `python -m healthmatch.clean_cms` writes the three parquet files and
       `test_clean_cms.py` passes (285 plans, 276 TEHB + 9 MEHB, metal and type counts).
-- [ ] **M2.5 Eligibility.** Done when `test_eligibility.py` passes, including Cook 76 plans at 45 (cheapest
+- [x] **M2.5 Eligibility.** Done when `test_eligibility.py` passes, including Cook 76 plans at 45 (cheapest
       $421.55) and Champaign 9 plans at 45.
-- [ ] **M2.6 Commit.** Code, tests and the three `artifacts/models/*.parquet` files committed
+- [x] **M2.6 Commit.** Code, tests and the three `artifacts/models/*.parquet` files committed
       (`persons.parquet` is regenerated, not committed).
 
 ---

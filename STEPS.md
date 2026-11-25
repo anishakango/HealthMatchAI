@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phase 1 done (2026-11-25). Phase 2 in progress.
+Status: Phase 1 and Phase 2 done (2026-11-25). Next: EDA doc, then Phase 3.
 
 ---
 
@@ -31,23 +31,23 @@ Goal: get the raw files, prove they are the right files, and read them into tabl
 
 Goal: one tidy row per person, and a clean catalog of the 285 standard Illinois plans.
 
-- [ ] **2.0 Setup.** Add `pyarrow` to `pyproject.toml` (needed to write `.parquet` files).
-- [ ] **2.1 `schema.py` names.** Add `PERSON_ID`, `HOUSEHOLD_ID`, `WEIGHT`, `YES_NO`, `RATINGS`,
+- [x] **2.0 Setup.** (2026-11-25) Add `pyarrow` to `pyproject.toml` (needed to write `.parquet` files).
+- [x] **2.1 `schema.py` names.** (2026-11-25) Add `PERSON_ID`, `HOUSEHOLD_ID`, `WEIGHT`, `YES_NO`, `RATINGS`,
       `HC250_EXCHANGE`. Check: `pytest tests/test_schema.py` passes.
-- [ ] **2.2 `src/healthmatch/clean_meps.py`.** Read needed HC-251 columns; missing codes to NaN in model inputs;
+- [x] **2.2 `src/healthmatch/clean_meps.py`.** (2026-11-25) Read needed HC-251 columns; missing codes to NaN in model inputs;
       yes/no to 1/0; add `n_chronic`; summarize HC-250 to 2 description columns; add `any_spend`. The 148
       unknown-age people stay with age and region unknown (SUMMARY C5). Output
       `artifacts/data/processed/persons.parquet`. Check: 18,919 rows, 148 unknown ages, 456 zero weights.
-- [ ] **2.3 `src/healthmatch/targets.py`.** `fit_cutoffs` (thirds and floor of the 90th percentile) and
-      `add_targets` (`any_spend`, `tier`, `very_high`). Check: all-rows cutoffs $640 / about $4,407 / $20,883,
-      tier counts 6,310 / 6,302 / 6,307, 1,893 very high.
-- [ ] **2.4 `src/healthmatch/clean_cms.py`.** Keep 285 standard medical plans; deductible, coinsurance, MOOP as
+- [x] **2.3 `src/healthmatch/targets.py`.** (2026-11-25) `fit_cutoffs` (thirds and floor of the 90th percentile) and
+      `add_targets` (`any_spend`, `tier`, `very_high`). Check: all-rows cutoffs $640 / $4,407 / $20,883,
+      tier counts 6,310 / 6,303 / 6,306, 1,893 very high.
+- [x] **2.4 `src/healthmatch/clean_cms.py`.** (2026-11-25) Keep 285 standard medical plans; deductible, coinsurance, MOOP as
       numbers (TEHB first, MEHB second); rates and service-area tables. Outputs in `artifacts/models/`:
       `plan_catalog.parquet`, `rates.parquet`, `service_areas.parquet`. Check: 285 plans, 276 TEHB + 9 MEHB.
-- [ ] **2.5 `src/healthmatch/eligibility.py`.** `age_band` and `eligible_plans` (county, age, premium,
+- [x] **2.5 `src/healthmatch/eligibility.py`.** (2026-11-25) `age_band` and `eligible_plans` (county, age, premium,
       Catastrophic under 30 only). Check: Cook age 45 = 76 plans, cheapest $421.55; Champaign age 45 = 9 plans.
-- [ ] **2.6 Tests.** `test_clean_meps.py`, `test_targets.py`, `test_clean_cms.py`, `test_eligibility.py`.
-- [ ] **2.7 Commit** code, tests and the 3 `artifacts/models/*.parquet` files (`persons.parquet` is not committed).
+- [x] **2.6 Tests.** (2026-11-25) `test_clean_meps.py`, `test_targets.py`, `test_clean_cms.py`, `test_eligibility.py`.
+- [x] **2.7 Commit** (2026-11-25) code, tests and the 3 `artifacts/models/*.parquet` files (`persons.parquet` is not committed).
 
 ## EDA doc (after phase 2)
 

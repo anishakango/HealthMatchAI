@@ -40,7 +40,7 @@ picking the lowest premium (regret), by care-need tier?
 - MEPS HC-251: 18,919 rows x 1,374 cols. HC-250: 35,064 x 56. 10,935 HC-251 people appear in HC-250.
 - `TOTEXP23`: median $1,816, mean $8,422 (all rows; $8,536 among `PERWT23F > 0`; weighted $7,487), 14.0% zero,
   90th percentile $20,883.40 (1,893 people >= $20,883). Tier cutoffs (thirds, all rows): low <= $640,
-  moderate $641 to $4,406, high >= $4,407 (6,310 / 6,302 / 6,307). Recompute cutoffs on training rows only.
+  moderate $641 to $4,407, high >= $4,408 (6,310 / 6,303 / 6,306; corrected 2026-11-25, see SUMMARY T4). Recompute cutoffs on training rows only.
 - 148 people have `AGE23X == -1`; they are the same rows with `REGION23 == -1` (reason UNVERIFIED).
 - `TOTEXP23` includes dental and vision and is in 2023 dollars (plans are 2026): open decision for phase docs.
 - CMS IL 2026 plans file: 1,151 rows (36 dental). Standard medical plans = 285
@@ -117,4 +117,5 @@ reports/                   result tables + figures for the PR2.2 report
 - [x] 5 phase docs in `artifacts/docs/phases/` (code + tests in them were run on the real data: 82 pass).
       Open decisions are listed at the end of the session log in MEMORY.md
 - [x] Phase 1 code: `download.py`, `load.py`, `artifacts/DATA.md`, contract tests (2026-11-25)
-- [ ] Phase 2 to 5 code
+- [x] Phase 2 code: `clean_meps`, `targets`, `clean_cms`, `eligibility`, 4 test files; 41 tests pass (2026-11-25)
+- [ ] Phase 3 to 5 code

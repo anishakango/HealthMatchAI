@@ -195,8 +195,8 @@ How the tiers are built (computed from `h251.dta`, unweighted, all 18,919 people
 | Tier | Rule (whole dollars) | People | Share |
 |---|---|---|---|
 | Low | `TOTEXP23 <= 640` | 6,310 | 33.4% |
-| Moderate | `640 < TOTEXP23 < 4,407` (so $641 to $4,406) | 6,302 | 33.3% |
-| High | `TOTEXP23 >= 4,407` | 6,307 | 33.3% |
+| Moderate | `640 < TOTEXP23 <= 4,407` (so $641 to $4,407) | 6,303 | 33.3% |
+| High | `TOTEXP23 >= 4,408` | 6,306 | 33.3% |
 
 All 2,655 people with $0 fall in the low tier. These match `pandas.qcut(TOTEXP23, 3)`. When we train models,
 the cutoffs should be recomputed on the training rows only, so the test rows do not influence them.

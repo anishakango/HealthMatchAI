@@ -16,6 +16,12 @@ line in its decision log. When a step finishes, tick it in `STEPS.md` with the d
 User: "begin with leaving those ages unknown." The 148 people with `AGE23X == -1` stay in the person table with
 age and region NaN; no age is guessed (SUMMARY C5). Whether phase 3 leaves them out of modeling is open (O1).
 
+### Tier cutoff count corrected by one person
+The 'settled' tier counts 6,310 / 6,302 / 6,307 came from a pandas 2.3.3 rounding error (2/3 point computed as
+$4,406.999999999978; exact value $4,407). The new venv has pandas 3.1.1, which exposed it when the contract test
+failed. Now computed with numpy: 6,310 / 6,303 / 6,306. Lesson: a cutoff that lands exactly on a data value is
+sensitive to float rounding; compute it with one library everywhere and test the exact value.
+
 ### Report in as much detail as possible
 User asked for detailed reports after each piece of work: what was built, every number checked, what passed or
 failed, and what is still open.
