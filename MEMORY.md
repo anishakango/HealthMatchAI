@@ -4,6 +4,22 @@ Things learned while working on HealthMatch AI: scope corrections and working pr
 Newest first. Add an entry whenever the user corrects course or confirms an approach.
 `CLAUDE.md` holds the settled facts and decisions; this file holds the why and the history.
 
+## 2026-11-25
+
+### Decisions go in SUMMARY.md, steps go in STEPS.md
+User: "All the decisions that you are talking should go into a SUMMARY.md file and all Steps for all phases in
+STEPS.md." Why: one place to see every decision and every step, instead of hunting through phase docs and chat.
+How to apply: whenever a decision is made, changed or proposed, add or edit its row in `SUMMARY.md` and a dated
+line in its decision log. When a step finishes, tick it in `STEPS.md` with the date. Same commit as the work.
+
+### Unknown ages are left unknown
+User: "begin with leaving those ages unknown." The 148 people with `AGE23X == -1` stay in the person table with
+age and region NaN; no age is guessed (SUMMARY C5). Whether phase 3 leaves them out of modeling is open (O1).
+
+### Report in as much detail as possible
+User asked for detailed reports after each piece of work: what was built, every number checked, what passed or
+failed, and what is still open.
+
 ## 2026-11-23
 
 ### The classification tasks are changes from the proposal

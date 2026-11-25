@@ -1,0 +1,126 @@
+# STEPS.md: every step of every phase
+
+One checklist for the whole project. Each step names the file it builds, what it does in plain words, and how
+you know it worked. Full explanations and code are in the phase docs under `artifacts/docs/phases/`. Decisions
+behind the steps are in [SUMMARY.md](SUMMARY.md).
+
+Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
+`python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
+
+Status: Phase 1 done (2026-11-25). Phase 2 in progress.
+
+---
+
+## Phase 1: Data collection ([doc](artifacts/docs/phases/phase1_data_collection.md))
+
+Goal: get the raw files, prove they are the right files, and read them into tables.
+
+- [x] **1.0 Python setup** (2026-11-25). Create `.venv`, `pip install -e ".[dev]"`, add `requests` to
+      `pyproject.toml`. Check: `pytest tests/test_schema.py` passes.
+- [x] **1.1 `src/healthmatch/download.py`** (2026-11-25). For each of the 3 zips: skip if present with the
+      right SHA-256 fingerprint, else download to `.part`, check, rename; unzip into `raw/meps/` and
+      `raw/cms_il_2026/`. Check: `python -m healthmatch.download` says "already present and verified" 3 times.
+- [x] **1.2 `src/healthmatch/load.py`** (2026-11-25). `load_hc251`, `load_hc250`, `load_cms`, `load_counties`.
+      Check: `python -m healthmatch.load` logs 8 shapes.
+- [x] **1.3 `artifacts/DATA.md`** (2026-11-25). Sources, URLs, checksums, dates, file list, contract numbers.
+- [x] **1.4 Tests** (2026-11-25). `tests/test_download.py` (no internet), `tests/test_load.py` (data contract).
+      Check: `pytest -m data tests/test_load.py tests/test_download.py` all green (10 passed).
+- [x] **1.5 Commit** (2026-11-25, `3a2bf50`).
+
+## Phase 2: Cleaning ([doc](artifacts/docs/phases/phase2_cleaning.md))
+
+Goal: one tidy row per person, and a clean catalog of the 285 standard Illinois plans.
+
+- [ ] **2.0 Setup.** Add `pyarrow` to `pyproject.toml` (needed to write `.parquet` files).
+- [ ] **2.1 `schema.py` names.** Add `PERSON_ID`, `HOUSEHOLD_ID`, `WEIGHT`, `YES_NO`, `RATINGS`,
+      `HC250_EXCHANGE`. Check: `pytest tests/test_schema.py` passes.
+- [ ] **2.2 `src/healthmatch/clean_meps.py`.** Read needed HC-251 columns; missing codes to NaN in model inputs;
+      yes/no to 1/0; add `n_chronic`; summarize HC-250 to 2 description columns; add `any_spend`. The 148
+      unknown-age people stay with age and region unknown (SUMMARY C5). Output
+      `artifacts/data/processed/persons.parquet`. Check: 18,919 rows, 148 unknown ages, 456 zero weights.
+- [ ] **2.3 `src/healthmatch/targets.py`.** `fit_cutoffs` (thirds and floor of the 90th percentile) and
+      `add_targets` (`any_spend`, `tier`, `very_high`). Check: all-rows cutoffs $640 / about $4,407 / $20,883,
+      tier counts 6,310 / 6,302 / 6,307, 1,893 very high.
+- [ ] **2.4 `src/healthmatch/clean_cms.py`.** Keep 285 standard medical plans; deductible, coinsurance, MOOP as
+      numbers (TEHB first, MEHB second); rates and service-area tables. Outputs in `artifacts/models/`:
+      `plan_catalog.parquet`, `rates.parquet`, `service_areas.parquet`. Check: 285 plans, 276 TEHB + 9 MEHB.
+- [ ] **2.5 `src/healthmatch/eligibility.py`.** `age_band` and `eligible_plans` (county, age, premium,
+      Catastrophic under 30 only). Check: Cook age 45 = 76 plans, cheapest $421.55; Champaign age 45 = 9 plans.
+- [ ] **2.6 Tests.** `test_clean_meps.py`, `test_targets.py`, `test_clean_cms.py`, `test_eligibility.py`.
+- [ ] **2.7 Commit** code, tests and the 3 `artifacts/models/*.parquet` files (`persons.parquet` is not committed).
+
+## EDA doc (after phase 2)
+
+- [ ] **EDA.1** Write the beginner exploratory data analysis doc: distributions of spending, conditions, age,
+      missing answers, tiers; plans by metal level and county. Uses `persons.parquet` and the plan catalog.
+
+## Phase 3: Preprocessing and model selection ([doc](artifacts/docs/phases/phase3_preprocessing_and_model_selection.md))
+
+Goal: pick the best model per task and feature set using cross-validation only (the test set stays untouched).
+
+- [ ] **3.0 Setup.** Add `scikit-learn` and `xgboost` to `pyproject.toml`.
+- [ ] **3.1 Feature sets.** `demo` (3 columns) and `demo_health` (21), reused from `schema.py`.
+- [ ] **3.2 Rows to model.** Apply open decision O1 (default: leave out the 148 unknown ages, 18,771 rows) and
+      O4 (default: all ages). Train unweighted.
+- [ ] **3.3 Household split.** `GroupShuffleSplit(test_size=0.2, random_state=517)` on `DUID`: 14,997 training /
+      3,774 test rows (default rows). Recompute cutoffs on training rows: about $641 / $4,373 / $20,616.
+- [ ] **3.4 `src/healthmatch/features.py`.** `modeling_rows`, `split`, `make_preprocessor` (median fill inside
+      the pipeline).
+- [ ] **3.5 Class imbalance.** Grid tries `class_weight="balanced"` and XGBoost `scale_pos_weight`.
+- [ ] **3.6 Models and metrics.** Baseline, Ridge / Logistic, Random Forest, XGBoost with small grids;
+      primary metrics MAE / ROC AUC / macro F1 / F1 (O3).
+- [ ] **3.7 `src/healthmatch/select.py`.** `GroupKFold(5)` cross-validation. Outputs `reports/cv_results.csv`
+      (32 rows), `reports/selection.json`, `artifacts/models/cutoffs.json`.
+- [ ] **3.8 Winner rule.** Best primary score; simpler model wins if within one standard deviation; warn if the
+      baseline ties.
+- [ ] **3.9 Tests.** `test_features.py`, `test_select.py`.
+- [ ] **3.10 Sanity read.** Write down per task: did `demo_health` beat `demo`, did any model beat the baseline.
+- [ ] **3.11 Commit** code, tests, `reports/`.
+
+## Phase 4: Training and validation ([doc](artifacts/docs/phases/phase4_training_and_validation.md))
+
+Goal: score each winner once on the test set (RQ1) and simulate plan choice (RQ2).
+
+- [ ] **4.0 Setup.** Add `shap`, `matplotlib`, `joblib` to `pyproject.toml`.
+- [ ] **4.1 `src/healthmatch/evaluate.py`.** MAE, RMSE, R2, weighted MAE; accuracy, precision, recall, F1,
+      ROC AUC, confusion matrix; errors by subgroup. Check: MAE $1,667 and RMSE $2,345 on the guide example.
+- [ ] **4.2 `src/healthmatch/explain.py`.** SHAP with a 100-row background sample; summary plots.
+- [ ] **4.3 `src/healthmatch/train.py`.** Refit the 32 settings on all training rows, score once on test.
+      Outputs `reports/test_results.csv`, confusion files, `subgroups.csv`, 4 SHAP figures, 4 `.joblib`
+      models (under 50 MB each), `model_meta.json`.
+- [ ] **4.4 Answer RQ1.** Per task: "with health status the winner's test metric went from X to Y; best model Z".
+- [ ] **4.5 `src/healthmatch/costs.py`.** `oop = min(moop, min(s, D) + c * max(s - D, 0))`, total =
+      12 x premium + oop. Check: guide example $15,176.96; Cook age 45 regret $3,810.48.
+- [ ] **4.6 `src/healthmatch/simulate.py`.** Test people aged 18 to 64 (about 2,118) in Cook and Champaign;
+      4 strategies; regret by actual tier. Outputs `regret.csv`, `regret_by_tier.csv`, `regret_by_tier.png`.
+- [ ] **4.7 Answer RQ2.** Per tier: does `healthmatch` have lower mean regret than `lowest_premium`?
+- [ ] **4.8 Sensitivity.** Same answer for Cook vs Champaign, and inflation 1.0 vs 1.10 (O5)?
+- [ ] **4.9 `src/healthmatch/pipeline.py` + `notebooks/healthmatch_colab.ipynb`.** One command rebuilds
+      everything; Colab runs top to bottom (read-only token in Colab Secrets, O8).
+- [ ] **4.10 Tests.** `test_evaluate.py`, `test_costs.py`, `test_simulate.py`, `test_train.py`.
+- [ ] **4.11 Commit** code, tests, notebook, `reports/`, `artifacts/models/`.
+
+## Phase 5: UI ([doc](artifacts/docs/phases/phase5_ui.md))
+
+Goal: a local web page where someone enters a health profile and sees predictions and the top 3 plans.
+
+- [ ] **5.0 Setup.** Optional `app` extra with `streamlit` in `pyproject.toml`; `pip install -e ".[app]"`;
+      `pip freeze > requirements.txt`.
+- [ ] **5.1 Labels in `schema.py`.** Plain-word label for every input column.
+- [ ] **5.2 Inputs.** Age 18 to 64, sex, county (102), 13 conditions, 2 health ratings, 3 limitations.
+- [ ] **5.3 Outputs.** Predicted spending, chance of any spending, care tier, high-spender risk, top 3 plans,
+      savings vs lowest premium, disclaimer top and bottom.
+- [ ] **5.4 `src/healthmatch/recommend.py`.** `Profile` (validated inputs) and `recommend()`; empty result for
+      an unknown county.
+- [ ] **5.5 `app/streamlit_app.py`.** The page. `streamlit run app/streamlit_app.py`.
+- [ ] **5.6 Security and privacy.** No login, stores nothing, never logs health answers, no raw HTML, local by
+      default (O10).
+- [ ] **5.7 Tests.** `test_recommend.py` (Patient A in Cook: 3 plans, sorted, no Catastrophic), `test_app.py`.
+- [ ] **5.8 `README.md`.** Install, rebuild, run, disclaimer.
+- [ ] **5.9 Commit.**
+
+## Final deliverable: PR2.2 report
+
+- [ ] **R.1** 500 to 1,000 word PDF in `reports/`, covering: project name; changes from the proposal
+      (SUMMARY section 7); methods and process; each research question and its answer; results vs hypotheses;
+      why any did not align; what was learned. Label the slide 16 "$8,000 Patient A" as invented.

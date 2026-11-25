@@ -3,7 +3,7 @@
 IS 517 (Methods of Data Science, UIUC, Fall 2026) class project by Anisha Kango. Predict a person's yearly
 medical spending from their health profile, then rank 2026 Illinois Marketplace plans by total yearly cost.
 
-Read this first, then `MEMORY.md` (corrections and preferences, with the why). Do not re-derive anything
+Read this first, then `MEMORY.md` (corrections and preferences, with the why), `SUMMARY.md` (all decisions) and `STEPS.md` (all steps). Do not re-derive anything
 listed under "Settled facts" or "Decisions". When the user corrects course, add a dated entry to `MEMORY.md`.
 
 ## The spec (source of truth, in this order)
@@ -90,6 +90,9 @@ reports/                   result tables + figures for the PR2.2 report
 
 ## Working rules
 
+- **Record keeping (user rule, 2026-11-25):** every decision goes in `SUMMARY.md` (with status, why, where
+  applied, and a dated decision-log line); every step of every phase goes in `STEPS.md` (tick `[x]` with the
+  date when done). Update both in the same commit as the work. Reports to the user are as detailed as possible.
 - The user is new to data science. Docs explain every term in plain words with a concrete example.
   Docs never assume prior knowledge.
 - Python best practices: `src/` package, `pyproject.toml`, type hints, small single-purpose modules, specific

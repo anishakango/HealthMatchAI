@@ -1,0 +1,139 @@
+# SUMMARY.md: every project decision
+
+All decisions for HealthMatch AI live here: what was decided, why, who decided, and where the rule is applied in
+code. Add a row the moment a decision is made or changed, and add a line to the decision log at the bottom.
+The step-by-step work for each phase is in [STEPS.md](STEPS.md).
+
+Status words:
+- **Settled**: checked against the raw files or official docs, or confirmed by the user. Do not re-open without new evidence.
+- **Default**: a sensible choice the phase docs use until the user decides. Listed again under "Open decisions".
+- **User**: decided by the user (date given).
+
+---
+
+## 1. Data and sources
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| D1 | Use MEPS 2023 HC-251 (people, 18,919 x 1,374) and HC-250 (insurance, 35,064 x 56), plus CMS Illinois 2026 Marketplace files | Settled | Proposal slide 10; public and de-identified | `download.py`, `load.py` |
+| D2 | Freeze the 3 source zips by SHA-256; refuse any file whose fingerprint differs (fail closed) | Settled | Slide 17 step 1 "Freeze data"; anyone can reproduce the same numbers | `download.py`, `artifacts/DATA.md` |
+| D3 | Raw data stays committed in the private repo; no cloud storage | Settled (user, 2026-11-23) | Files are small (6 MB zipped, 77 MB extracted) | `artifacts/data/raw/` |
+| D4 | Either CMS download link is fine | Settled | Both gave the identical file (sha256 `59c46abf...`) | `artifacts/DATA.md` |
+| D5 | Read MEPS `.dta` with `convert_categoricals=False`; read CMS CSVs with every cell as text | Settled | Keeps numeric codes (incl. missing codes) and stops pandas from mangling IDs such as `0-14` | `load.py` |
+| D6 | County to rating area comes from a hand-built table (102 counties, 13 areas), matched by FIPS code, not by name | Settled | CMS files do not include it; CMS spells "Vermillion" for Vermilion County | `artifacts/data/reference/il_county_rating_area.csv` |
+| D7 | A "data contract" (about 20 facts) is checked by tests; a failing contract test is never fixed by editing the number | Settled | The test is the alarm; find why the data changed | `tests/test_load.py`, `tests/test_download.py` |
+
+## 2. Cleaning
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| C1 | MEPS missing codes are exactly `-1 -2 -7 -8 -10 -15` and become NaN, only in model input columns | Settled | Official AHRQ 2023 list; `-9` occurs in 0 cells | `schema.MISSING_CODES`, `clean_meps.recode_missing` |
+| C2 | Never treat "any negative number" as missing | Settled | 6 income columns hold real negative dollars | `clean_meps.recode_missing` |
+| C3 | Yes/no answers `1 / 2` become `1 / 0`; the code refuses to run if a missing code is still present | Settled | A model reads numbers as amounts; "2 = no" would look like "more yes" | `clean_meps.recode_yes_no` |
+| C4 | Self-rated health `RTHLTH31`, `MNHLTH31` keep their 1 (excellent) to 5 (poor) scale | Settled | The order means something | `clean_meps` |
+| C5 | **148 people with unknown age (`AGE23X == -1`, same rows as `REGION23 == -1`) stay in the person table with age and region left unknown (NaN). No age is guessed.** | **User, 2026-11-25** | A guessed age would be made up. Why MEPS marks them is UNVERIFIED (may include people who died). Their median spend is $5,810 and 29.7% spent $0, so they are not typical | `clean_meps.build_person_table` |
+| C6 | Missing answers are **not** filled in the person table; filling happens in phase 3 inside the model pipeline, from training rows only | Settled | Filling with all rows would leak test information | `clean_meps`, phase 3 `features.py` |
+| C7 | 456 people with survey weight `PERWT23F == 0` are kept for unweighted modeling and excluded from every weighted number | Settled | They stand for 0 Americans; in the file only because their family has a weight | `clean_meps`, phase 4 weighted MAE |
+| C8 | `n_chronic` (count of the 13 conditions, missing counts as 0) is for checking errors by group only, not a model input | Settled | The spec's `demo_health` set has exactly 21 inputs | `clean_meps` |
+| C9 | HC-250 is summarized to 2 description columns per person (`hc250_n_records`, `hc250_any_exchange`), never used as model inputs | Settled | Insurance facts would be leakage | `clean_meps.summarize_hc250` |
+| C10 | Standard medical plans = `CSR VARIATION TYPE` starts with "Standard" and `DENTAL ONLY PLAN == "No"`: 285 plans | Settled | The `-01` version anyone can buy; `-02` to `-06` are income-based variants | `clean_cms.standard_medical` |
+| C11 | Cost sharing: use `TEHB` (medical + drugs) columns first, then `MEHB` (medical only); keep the CMS typo `COINSURNACE` | Settled | 276 plans have TEHB, 9 have MEHB; the typo is the real column name | `clean_cms.build_plan_catalog` |
+| C12 | A plan with no usable deductible, coinsurance or MOOP stops the build with an error naming the plan | Settled | Fail closed: never rank a plan with a made-up cost | `clean_cms.CostShareMissingError` |
+| C13 | Premiums: non-tobacco `INDIVIDUAL RATE`, full price before tax credits; Rates `PLAN ID` joins to Plans `STANDARD COMPONENT ID` | Settled | All cost-sharing variants share one premium | `clean_cms.build_rates` |
+| C14 | Service areas join on both `ISSUER ID` and `SERVICE AREA ID` | Settled | Area IDs repeat across issuers (`ILS001` is used by 14) | `clean_cms`, `eligibility` |
+| C15 | A plan with no premium in the person's rating area and age band is dropped, never borrowed from another area | Settled | No made-up prices | `eligibility.eligible_plans` |
+| C16 | Catastrophic plans only for age under 30 | Settled | Hardship exemption cannot be checked | `eligibility.CATASTROPHIC_MAX_AGE` |
+| C17 | Unknown county gives an empty plan list and a warning, not a crash | Settled | UI shows a message instead | `eligibility.eligible_plans` |
+| C18 | Plan tables go to `artifacts/models/` (committed); `persons.parquet` goes to `artifacts/data/processed/` (gitignored, regenerated) | Settled | The UI loads the plan tables | `clean_cms`, `clean_meps` |
+
+## 3. Targets (tasks 1 to 4)
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| T1 | All 5 tasks are required: regression, any-spend binary, 3-tier multiclass, very-high binary, plan ranking | Settled (user) | Assignment needs all task types | everywhere |
+| T2 | Task 1 target `TOTEXP23`, 2023 dollars, all payers | Settled | Proposal | `targets.TASKS` |
+| T3 | Task 2 `any_spend = TOTEXP23 > 0` (14.0% are 0) | Settled | Two-part nature of spending | `targets.add_targets` |
+| T4 | Task 3 tiers = thirds of spending: low / moderate / high (all rows: <= $640, $641 to $4,406, >= $4,407) | Settled | Slide 5 "place each patient on this spectrum" | `targets.fit_cutoffs` |
+| T5 | Task 4 `very_high = TOTEXP23 >= floor(90th percentile)` = $20,883 on all rows (1,893 people) | Settled | Matches slide 5; `>= 20,883.40` would give 1,892 | `targets.fit_cutoffs` |
+| T6 | Cutoffs for modeling are recomputed on **training rows only** (expected $641 / about $4,373 / $20,616) | Settled | Using test rows would leak | phase 3 `select.py`, `cutoffs.json` |
+
+## 4. Modeling (phase 3)
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| M1 | Two feature sets for RQ1: `demo` (age, sex, region: 3) and `demo_health` (21: demo + 13 conditions + 5 round-1 status items) | Settled | Proposal slide 11 | `schema.DEMOGRAPHICS`, `schema.MODEL_INPUTS` |
+| M2 | No leakage: no spending, same-year visit counts (`OBTOTV23`, `RXTOT23`...) or insurance columns as inputs; health status uses round-1 (`*31`) only | Settled | Those are known only after the year | `schema.py`, tests |
+| M3 | Split by household `DUID`: `GroupShuffleSplit(test_size=0.2, random_state=517)`; cross-validation `GroupKFold(5)`; test set used once | Settled | A family is never split between training and test (slide 14) | `features.split` |
+| M4 | Missing inputs filled with the training median inside the model pipeline | Settled | Most blanks are children not asked adult questions; the median of a 0/1 column is 0 | `features.make_preprocessor` |
+| M5 | Models: baseline (median / majority), Ridge or Logistic, Random Forest, XGBoost, small grids; regression also tries a `log1p` target | Settled | Proposal slide 13 | `select.py` |
+| M6 | Class imbalance: try `class_weight="balanced"` and XGBoost `scale_pos_weight`; cross-validation decides | Settled | 86/14 and 90/10 splits | `select.py` |
+| M7 | Winner = best primary score; a simpler model within one standard deviation wins ("one standard error rule") | Settled | Differences smaller than fold-to-fold wobble are luck | `select.py` |
+| M8 | Train unweighted; also report a survey-weighted MAE | Settled | Standard for prediction; weighted number describes the U.S. | `select.py`, `evaluate.py` |
+| M9 | Unknown-age rows in modeling | **Open** (default: leave them out, 18,771 rows, split 14,997 / 3,774) | See open decision O1 | `features.modeling_rows` |
+| M10 | Ages used for training | **Default**: all ages 0 to 85 | More data; slide 14 asks for errors by age group | `features.modeling_rows` |
+| M11 | Primary metrics | **Default**: MAE / ROC AUC / macro F1 / F1 for tasks 1 / 2 / 3 / 4 | Metrics a "always say the common answer" model cannot fool | `select.PRIMARY` |
+
+## 5. Evaluation, cost model and RQ2 (phase 4)
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| E1 | Regression: MAE primary, plus RMSE, R2, weighted MAE; predictions below $0 clipped to $0 | Settled | Slide 14 | `evaluate.py` |
+| E2 | Classification: accuracy, precision, recall, F1, ROC AUC, confusion matrix | Settled | Assignment | `evaluate.py` |
+| E3 | SHAP explanations with a 100-row training background sample; for `log1p` models and classifiers read only sign and order | Settled | Units differ by model | `explain.py` |
+| E4 | Out-of-pocket rule: `oop = min(moop, min(s, D) + c * max(s - D, 0))`; total = 12 x premium + oop | Settled | Slide 15 | `costs.py` |
+| E5 | Copays ignored; all care assumed in-network and covered | Settled (stated limit) | The benefits file has no per-service copay or coinsurance | `costs.py`, report |
+| E6 | Simulation: test-set people aged 18 to 64, each placed in Cook (17031) and Champaign (17019) | Settled | Marketplace ages; MEPS has no county, so this is a scenario | `simulate.py` |
+| E7 | Four strategies: `lowest_premium`, `plan_features`, `healthmatch` (predicted spend), `oracle` (actual spend); score = regret | Settled | Slide 15; regret = chosen plan's cost minus cheapest plan's cost, both at actual spending | `simulate.py` |
+| E8 | Regret reported by **actual** care-need tier | Settled | RQ2 and H2 (slide 8) | `simulate.py` |
+| E9 | 9 MEHB plans' separate drug deductible ($500 to $8,100; 7 of them have a $0 medical deductible) | **Default**: stored as `drug_deductible`, not used by the cost rule | See O2 | `clean_cms`, `costs.py` |
+| E10 | 2023 to 2026 dollars | **Default**: sensitivity runs at 1.0 and 1.10 (1.10 is UNVERIFIED) | See O5 | `simulate.py` |
+| E11 | Dental and vision inside `TOTEXP23` | **Default**: state as a limitation | See O6 | report |
+| E12 | `plan_features` strategy ranks by 12 x premium + deductible | **Default** | See O7 | `simulate.py` |
+
+## 6. UI (phase 5)
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| U1 | Streamlit app, inputs bounded twice (widgets and `Profile` checks), ages 18 to 64 only | Settled | Fail closed | `recommend.py`, `app/streamlit_app.py` |
+| U2 | No login, stores nothing, never logs health answers, no raw HTML | Settled | Health answers are sensitive | `app/` |
+| U3 | `REGION23` fixed to Midwest (2) in the app | Settled | Every county is in Illinois | `recommend.py` |
+| U4 | Tobacco rates | **Default**: non-tobacco only | See O9 | `recommend.py` |
+| U5 | Deployment | **Default**: run locally; if deployed, private | Private graded coursework | README |
+
+## 7. Changes from the proposal (running list for PR2.2 report topic 2)
+
+| Change | Reason |
+|---|---|
+| Added task 2, any spending (`TOTEXP23 > 0`) | 14% spend $0, so spending is two questions: "any care?" then "how much?" |
+| Added task 3, care-need tier | Slide 5's low / moderate / high spectrum; RQ2 is reported by tier |
+| Added task 4, top-10% spender | A few very costly people drive most of the regression error |
+| Missing codes corrected to the official 2023 list (no `-9`) | AHRQ documentation |
+| Hand-built county to rating area table | CMS files do not include it |
+| 148 unknown-age people kept with age unknown, not guessed | Reason UNVERIFIED in MEPS docs; guessing would invent data |
+| Drug deductibles of 9 plans not modeled (default) | Simplification of the cost rule |
+| The $8,000 "Patient A" on slide 16 is an invented illustration, not model output | Must be labeled so in the report |
+
+## 8. Open decisions (defaults apply until the user decides)
+
+| # | Question | Default now | Needed by |
+|---|---|---|---|
+| O1 | The 148 unknown-age people in **modeling**: leave them out, or keep them with age unknown and let the model fill it? (Phase 2 already keeps them in the table with age unknown, C5) | Leave them out of modeling (18,771 rows) | Phase 3 |
+| O2 | Add the separate drug deductible of the 9 MEHB plans to the cost rule? | Ignore, store it only | Phase 4 |
+| O3 | Primary metrics for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 | Phase 3 |
+| O4 | Train on all ages or 18 to 64 only | All ages | Phase 3 |
+| O5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use an official medical price index | Phase 4 |
+| O6 | Dental and vision inside `TOTEXP23` | Limitation only (optional extra run without them) | Phase 4 |
+| O7 | `plan_features` rule | 12 x premium + deductible (alternative: + MOOP) | Phase 4 |
+| O8 | Colab Python version and private-repo access | UNVERIFIED; read-only token in Colab Secrets | Phase 4 |
+| O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
+| O10 | Deploy the UI | Local only | Phase 5 |
+
+## 9. Decision log (newest first)
+
+- **2026-11-25** User: decisions go in `SUMMARY.md`, steps for all phases in `STEPS.md`; both kept up to date.
+- **2026-11-25** User: begin by leaving the 148 unknown ages unknown (C5). Phase 2 keeps them with age and
+  region NaN. Whether phase 3 leaves them out of modeling is O1.
+- **2026-11-25** Phase 1 built: download with SHA-256 checks, loaders, data contract tests, `artifacts/DATA.md`.
+- **2026-11-23** Missing-code list corrected to `-1 -2 -7 -8 -10 -15` (C1). Catastrophic plan count corrected
+  to 14. `TOTEXP23` means $8,422 (all rows) and $8,536 (`PERWT23F > 0`) are both right, different subsets.
+- **2026-11-23** User: all 5 tasks required (T1); data stays in the repo (D3); docs must be beginner-friendly.
