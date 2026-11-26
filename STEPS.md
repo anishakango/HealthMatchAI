@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phases 1 to 3 and the EDA doc done (2026-11-25). Next: Phase 4.
+Status: Phases 1 to 4 and the EDA doc done (2026-11-25). Next: Phase 5 (UI).
 
 ---
 
@@ -84,24 +84,36 @@ Goal: pick the best model per task and feature set using cross-validation only (
 
 Goal: score each winner once on the test set (RQ1) and simulate plan choice (RQ2).
 
-- [ ] **4.0 Setup.** Add `shap`, `matplotlib`, `joblib` to `pyproject.toml`.
-- [ ] **4.1 `src/healthmatch/evaluate.py`.** MAE, RMSE, R2, weighted MAE; accuracy, precision, recall, F1,
-      ROC AUC, confusion matrix; errors by subgroup. Check: MAE $1,667 and RMSE $2,345 on the guide example.
-- [ ] **4.2 `src/healthmatch/explain.py`.** SHAP with a 100-row background sample; summary plots.
-- [ ] **4.3 `src/healthmatch/train.py`.** Refit the 32 settings on all training rows, score once on test.
-      Outputs `reports/test_results.csv`, confusion files, `subgroups.csv`, 4 SHAP figures, 4 `.joblib`
-      models (under 50 MB each), `model_meta.json`.
-- [ ] **4.4 Answer RQ1.** Per task: "with health status the winner's test metric went from X to Y; best model Z".
-- [ ] **4.5 `src/healthmatch/costs.py`.** `oop = min(moop, min(s, D) + c * max(s - D, 0))`, total =
+- [x] **4.0 Setup.** (2026-11-25) Add `shap`, `joblib` to `pyproject.toml` (`matplotlib` was already there).
+- [x] **4.1 `src/healthmatch/evaluate.py`.** (2026-11-25) MAE, RMSE, R2, weighted MAE, **capped R2** (4.1b);
+      accuracy, precision, recall, F1, ROC AUC, confusion matrix; errors by subgroup. Check: MAE $1,667 and
+      RMSE $2,345 on the guide example.
+- [x] **4.1b Capped R2** (2026-11-25, user). R2 with spending capped at $46,750, the point above which no
+      plan's out-of-pocket cost changes (`costs.spend_ceiling`). Shown next to plain R2 (SUMMARY E15).
+- [x] **4.2 `src/healthmatch/explain.py`.** (2026-11-25) SHAP with a 100-row background sample; summary plots.
+- [x] **4.3 `src/healthmatch/train.py`.** (2026-11-25) Refit the 32 settings on all training rows, score once on
+      test. Outputs `reports/test_results.csv`, 3 confusion files, `subgroups.csv`, 4 SHAP figures, 4 `.joblib`
+      models (largest 12.3 MB), `model_meta.json`.
+- [x] **4.4 Answer RQ1.** (2026-11-25) In `reports/phase4_results.md`.
+- [x] **4.5 `src/healthmatch/costs.py`.** (2026-11-25) `oop = min(moop, min(s, D) + c * max(s - D, 0))`, total =
       12 x premium + oop. Check: guide example $15,176.96; Cook age 45 regret $3,810.48.
-- [ ] **4.6 `src/healthmatch/simulate.py`.** Test people aged 18 to 64 (about 2,118) in Cook and Champaign;
-      4 strategies; regret by actual tier. Outputs `regret.csv`, `regret_by_tier.csv`, `regret_by_tier.png`.
-- [ ] **4.7 Answer RQ2.** Per tier: does `healthmatch` have lower mean regret than `lowest_premium`?
-- [ ] **4.8 Sensitivity.** Same answer for Cook vs Champaign, and inflation 1.0 vs 1.10 (O5)?
-- [ ] **4.9 `src/healthmatch/pipeline.py` + `notebooks/healthmatch_colab.ipynb`.** One command rebuilds
-      everything; Colab runs top to bottom (read-only token in Colab Secrets, O8).
-- [ ] **4.10 Tests.** `test_evaluate.py`, `test_costs.py`, `test_simulate.py`, `test_train.py`.
-- [ ] **4.11 Commit** code, tests, notebook, `reports/`, `artifacts/models/`.
+- [x] **4.6 `src/healthmatch/simulate.py`.** (2026-11-25) 2,118 test adults in Cook and Champaign; strategies
+      lowest premium, plan features, four HealthMatch variants, oracle; regret by actual tier. Outputs
+      `regret.csv`, `regret_by_tier.csv`, `regret_gap.csv`, `rq2_choice.json`, `figures/regret_by_tier.png`.
+- [x] **4.6a Judge task 1 by regret** (2026-11-25, user). RQ2 regret, not R2, decides which spending model ranks plans.
+- [x] **4.6b Compare log, plain-dollar and Tweedie targets** (2026-11-25, user; resolves O11). SUMMARY E13.
+- [x] **4.6c Expected-cost ranking** (2026-11-25, user). P(tier) x average cost of training adults per tier.
+- [x] **4.6d Pick the variant on training rows only** (2026-11-25). Out-of-fold regret on 8,466 training adults:
+      `expected` wins (SUMMARY E14). Then score all variants once on test.
+- [x] **4.6e 95% interval on the HealthMatch vs lowest-premium gap** (2026-11-25). SUMMARY E16.
+- [x] **4.7 Answer RQ2.** (2026-11-25) In `reports/phase4_results.md`.
+- [x] **4.8 Sensitivity.** (2026-11-25) Cook vs Champaign, inflation 1.0 vs 1.10 (O5): same direction in both.
+- [x] **4.9 `src/healthmatch/pipeline.py` + `notebooks/healthmatch_colab.ipynb`.** (2026-11-25) One command
+      rebuilds everything (checked locally: same outputs; 4 CSV/JSON files differ only by float noise below 1e-12). Colab run not done here (O8).
+- [x] **4.10 Tests.** (2026-11-25) `test_evaluate.py`, `test_costs.py`, `test_simulate.py`, `test_train.py`.
+- [x] **4.11 Commit** code, tests, notebook, `reports/`, `artifacts/models/`.
+- [ ] **4.12 Optional: MEPS 2024 out-of-time test** (O12). Train on 2023, test on 2024 people. Only if the user
+      asks and the HC-256 file is confirmed released.
 
 ## Phase 5: UI ([doc](artifacts/docs/phases/phase5_ui.md))
 

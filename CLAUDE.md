@@ -101,7 +101,8 @@ reports/                   result tables + figures for the PR2.2 report
 - Do obvious follow-through without asking (unzip, create folders the plan names, commit + push routine work).
   Ask only when blocked or before irreversible / outward-facing actions.
 - If `import healthmatch` fails in `.venv` after a `pip install`, macOS hid the editable `.pth` file (Python 3.13
-  skips hidden ones): `chflags nohidden .venv/lib/python3.13/site-packages/*.pth`.
+  skips hidden ones): `chflags nohidden .venv/lib/python3.13/site-packages/*.pth`. It can come back without a
+  reinstall; `export PYTHONPATH=src` avoids it.
 - Push with `.venv` active (`source .venv/bin/activate`): a pre-push hook runs `pytest` from PATH, and the
   system Python lacks the project packages (matplotlib), so the push fails otherwise.
 - Commits: repo-local identity is already set (Anisha Kango, GitHub noreply). End messages with
@@ -123,4 +124,6 @@ reports/                   result tables + figures for the PR2.2 report
 - [x] Phase 1 code: `download.py`, `load.py`, `artifacts/DATA.md`, contract tests (2026-11-25)
 - [x] Phase 2 code: `clean_meps`, `targets`, `clean_cms`, `eligibility`, 4 test files; 41 tests pass (2026-11-25)
 - [x] Phase 3 code: `features`, `select`; CV results in `reports/` (`phase3_selection.md`) (2026-11-25)
-- [ ] Phase 4 and 5 code
+- [x] Phase 4 code: `evaluate`, `explain`, `train`, `costs`, `simulate`, `pipeline`, Colab notebook; results in
+      `reports/phase4_results.md` (2026-11-25)
+- [ ] Phase 5 code

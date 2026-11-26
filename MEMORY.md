@@ -6,6 +6,20 @@ Newest first. Add an entry whenever the user corrects course or confirms an appr
 
 ## 2026-11-25
 
+### Phase 4: judge the spending model by plan-choice regret, not R2
+User saw R2 0.014 and asked what to do; agreed ("go ahead, add those to phase 4") to: judge task 1 by RQ2 regret,
+compare log / plain-dollar / Tweedie targets, add expected-cost ranking, report capped R2. The ranking variant is
+chosen on training out-of-fold regret only; `expected` won and is "HealthMatch" (SUMMARY E13 to E16). Why: plan
+choice depends on the spread of possible costs, not one predicted number. Do not re-pick the variant from test
+results.
+
+### User questions answered, no change
+Stratified split: not needed, class shares already match (SUMMARY M14). MEPS 2024 / 2025: 2025 does not exist yet;
+2024 (HC-256) is an optional out-of-time test after phase 4 (O12), not a reason to redo phases 1 to 3.
+
+### The hidden .pth flag comes back without a reinstall
+macOS re-hid the editable `.pth` file between two commands. Run modules with `PYTHONPATH=src` as a fallback.
+
 ### Decisions go in SUMMARY.md, steps go in STEPS.md
 User: "All the decisions that you are talking should go into a SUMMARY.md file and all Steps for all phases in
 STEPS.md." Why: one place to see every decision and every step, instead of hunting through phase docs and chat.
@@ -22,7 +36,7 @@ now computed with fractions (`targets.exact_quantile`). Lesson: for thresholds t
 exactly; do not trust float quantiles near whole-dollar values.
 
 ### Phase 3 finding to carry into phase 4
-All regression winners use the log target, which under-predicts big spenders. Check its effect on RQ2 (O11).
+All regression winners use the log target, which under-predicts big spenders. Check its effect on RQ2 (O11, resolved in phase 4 by E13 to E15).
 
 ### O1 and O4 decided: defaults
 User chose the defaults: the 148 unknown-age people are left out of modeling (18,771 rows), and models train on

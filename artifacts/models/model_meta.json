@@ -1,0 +1,198 @@
+{
+  "spend": {
+    "model": "rf",
+    "feature_set": "demo_health",
+    "features": [
+      "AGE23X",
+      "SEX",
+      "REGION23",
+      "DIABDX_M18",
+      "HIBPDX",
+      "CHDDX",
+      "ANGIDX",
+      "MIDX",
+      "OHRTDX",
+      "STRKDX",
+      "EMPHDX",
+      "CHBRON31",
+      "ASTHDX",
+      "ARTHDX",
+      "CANCERDX",
+      "CHOLDX",
+      "RTHLTH31",
+      "MNHLTH31",
+      "ADLHLP31",
+      "IADLHP31",
+      "ACTLIM31"
+    ],
+    "params": {
+      "model__func": "log1p",
+      "model__inverse_func": "expm1",
+      "model__regressor__max_features": 0.3,
+      "model__regressor__min_samples_leaf": 5
+    },
+    "cv": {
+      "model": "rf",
+      "best_params": {
+        "model__func": "log1p",
+        "model__inverse_func": "expm1",
+        "model__regressor__max_features": 0.3,
+        "model__regressor__min_samples_leaf": 5
+      },
+      "cv_mae": 7121.9147323554525
+    },
+    "test": {
+      "mae": 6655.075930166063,
+      "rmse": 19313.086382178157,
+      "r2": 0.023009443969554844,
+      "mae_weighted": 6161.713708146082,
+      "r2_capped": 0.061388471357474605
+    },
+    "size_mb": 12.3
+  },
+  "any_spend": {
+    "model": "rf",
+    "feature_set": "demo_health",
+    "features": [
+      "AGE23X",
+      "SEX",
+      "REGION23",
+      "DIABDX_M18",
+      "HIBPDX",
+      "CHDDX",
+      "ANGIDX",
+      "MIDX",
+      "OHRTDX",
+      "STRKDX",
+      "EMPHDX",
+      "CHBRON31",
+      "ASTHDX",
+      "ARTHDX",
+      "CANCERDX",
+      "CHOLDX",
+      "RTHLTH31",
+      "MNHLTH31",
+      "ADLHLP31",
+      "IADLHP31",
+      "ACTLIM31"
+    ],
+    "params": {
+      "model__class_weight": "balanced_subsample",
+      "model__max_features": 0.3,
+      "model__min_samples_leaf": 20
+    },
+    "cv": {
+      "model": "rf",
+      "best_params": {
+        "model__class_weight": "balanced_subsample",
+        "model__max_features": 0.3,
+        "model__min_samples_leaf": 20
+      },
+      "cv_roc_auc": 0.7729117452791588
+    },
+    "test": {
+      "accuracy": 0.6767355590885002,
+      "precision": 0.9452359750667854,
+      "recall": 0.6593167701863354,
+      "f1": 0.7768020490303695,
+      "roc_auc": 0.7979037267080746
+    },
+    "size_mb": 4.0
+  },
+  "tier": {
+    "model": "linear",
+    "feature_set": "demo_health",
+    "features": [
+      "AGE23X",
+      "SEX",
+      "REGION23",
+      "DIABDX_M18",
+      "HIBPDX",
+      "CHDDX",
+      "ANGIDX",
+      "MIDX",
+      "OHRTDX",
+      "STRKDX",
+      "EMPHDX",
+      "CHBRON31",
+      "ASTHDX",
+      "ARTHDX",
+      "CANCERDX",
+      "CHOLDX",
+      "RTHLTH31",
+      "MNHLTH31",
+      "ADLHLP31",
+      "IADLHP31",
+      "ACTLIM31"
+    ],
+    "params": {
+      "model__C": 10,
+      "model__class_weight": "balanced"
+    },
+    "cv": {
+      "model": "linear",
+      "best_params": {
+        "model__C": 10,
+        "model__class_weight": "balanced"
+      },
+      "cv_f1_macro": 0.5224053388473917
+    },
+    "test": {
+      "accuracy": 0.5445151033386327,
+      "precision_macro": 0.5307163780103333,
+      "recall_macro": 0.5439299259971359,
+      "f1_macro": 0.5264473998417379,
+      "roc_auc_ovr": 0.7216420347795062
+    },
+    "size_mb": 0.0
+  },
+  "very_high": {
+    "model": "rf",
+    "feature_set": "demo_health",
+    "features": [
+      "AGE23X",
+      "SEX",
+      "REGION23",
+      "DIABDX_M18",
+      "HIBPDX",
+      "CHDDX",
+      "ANGIDX",
+      "MIDX",
+      "OHRTDX",
+      "STRKDX",
+      "EMPHDX",
+      "CHBRON31",
+      "ASTHDX",
+      "ARTHDX",
+      "CANCERDX",
+      "CHOLDX",
+      "RTHLTH31",
+      "MNHLTH31",
+      "ADLHLP31",
+      "IADLHP31",
+      "ACTLIM31"
+    ],
+    "params": {
+      "model__class_weight": "balanced_subsample",
+      "model__max_features": 0.3,
+      "model__min_samples_leaf": 5
+    },
+    "cv": {
+      "model": "rf",
+      "best_params": {
+        "model__class_weight": "balanced_subsample",
+        "model__max_features": 0.3,
+        "model__min_samples_leaf": 5
+      },
+      "cv_f1": 0.38263605858552485
+    },
+    "test": {
+      "accuracy": 0.834658187599364,
+      "precision": 0.2932692307692308,
+      "recall": 0.5,
+      "f1": 0.3696969696969697,
+      "roc_auc": 0.7968369185971934
+    },
+    "size_mb": 10.5
+  }
+}

@@ -786,21 +786,21 @@ def test_regret_table():
 
 ## 6. Milestones
 
-- [ ] **M4.1 Metrics.** Done when `test_evaluate.py` passes (MAE $1,667 and RMSE $2,345 on the guide example).
-- [ ] **M4.2 Final fits.** Done when `python -m healthmatch.train` writes `test_results.csv` (32 rows), three
+- [x] **M4.1 Metrics.** Done when `test_evaluate.py` passes (MAE $1,667 and RMSE $2,345 on the guide example).
+- [x] **M4.2 Final fits.** Done when `python -m healthmatch.train` writes `test_results.csv` (32 rows), three
       confusion files, `subgroups.csv`, four SHAP figures, four `.joblib` files under 50 MB, `model_meta.json`.
-- [ ] **M4.3 RQ1 answered.** Done when you can write, per task: "with health status the winner's test
+- [x] **M4.3 RQ1 answered.** Done when you can write, per task: "with health status the winner's test
       <metric> went from X to Y" and "the best model was Z", with numbers from `test_results.csv`.
-- [ ] **M4.4 Cost engine.** Done when `test_costs.py` passes, including the guide's $15,176.96 example and the
+- [x] **M4.4 Cost engine.** Done when `test_costs.py` passes, including the guide's $15,176.96 example and the
       Cook age-45 regret of $3,810.48 (13,058.60 - 9,248.12).
-- [ ] **M4.5 RQ2 answered.** Done when `python -m healthmatch.simulate` writes `regret.csv`,
+- [x] **M4.5 RQ2 answered.** Done when `python -m healthmatch.simulate` writes `regret.csv`,
       `regret_by_tier.csv` and `regret_by_tier.png`, `test_simulate.py` and `test_train.py` pass, and you can
       say per tier whether `healthmatch` has lower mean regret than `lowest_premium`.
-- [ ] **M4.6 Sensitivity.** Done when you have checked whether the RQ2 answer is the same for Cook and
+- [x] **M4.6 Sensitivity.** Done when you have checked whether the RQ2 answer is the same for Cook and
       Champaign and for inflation 1.0 and 1.10.
-- [ ] **M4.7 Reproducible.** Done when, after deleting `artifacts/data/processed/`, `reports/` and the model
+- [x] **M4.7 Reproducible.** Done when, after deleting `artifacts/data/processed/`, `reports/` and the model
       files, `python -m healthmatch.pipeline` rebuilds everything, and the Colab notebook runs top to bottom.
-- [ ] **M4.8 Commit.** Code, tests, notebook, `reports/` and `artifacts/models/` committed.
+- [x] **M4.8 Commit.** Code, tests, notebook, `reports/` and `artifacts/models/` committed.
 
 ---
 
@@ -846,6 +846,11 @@ def test_regret_table():
 | 7. What was learned | Slide 19's learning goals: real survey data and missing codes, skewed targets and metric choice, leakage-free fair comparison, turning predictions into a decision with honest uncertainty | your notes |
 
 Keep the report within 1,000 words: one small table for RQ1, one figure for RQ2.
+
+**Done 2026-11-25.** Results: `reports/phase4_results.md`. What changed from the code above: four HealthMatch
+variants plus a training-only choice between them (`simulate.rq2_models`, `choose_variant`; SUMMARY E13, E14),
+capped R2 (E15), a 95% interval on the regret gap (E16), a vectorized `cost_matrix` in `costs.py`, and
+`subgroups.csv` written once instead of appended. The Colab notebook was written but not run in Colab (O8).
 
 ## Open decisions for this phase
 

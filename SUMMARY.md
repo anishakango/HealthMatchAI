@@ -83,6 +83,7 @@ Status words:
 | M10 | Train on all ages 0 to 85 (the plan simulation and app still use 18 to 64 only) | **User, 2026-11-25** | More data; slide 14 asks for errors by age group. Nearly all children are blank on the adult condition questions (3,621 of 3,648; filled with "no") | `features.modeling_rows` |
 | M12 | Phase 3 winners (`demo_health` / `demo`): spend RF log1p / Ridge log1p; any_spend RF / RF; tier Logistic / Logistic; very_high RF / Logistic | Result (2026-11-25) | One-spread rule picked the simpler model where XGBoost was only slightly better. Details: `reports/phase3_selection.md` | `reports/selection.json` |
 | M13 | Training cutoffs (exact): $641 / $4,373 / $20,616; training tiers 5,000 / 4,998 / 4,999; very high 1,501 | Result (2026-11-25) | Computed on the 14,997 training rows only (T6) | `artifacts/models/cutoffs.json` |
+| M14 | Split and folds are grouped by household but **not stratified** | Checked (2026-11-25, user asked) | Class shares already match: any spend 86.3% train vs 85.3% test, very high 10.0% vs 9.7%, tiers 33.3/33.3/33.3 vs 33.5/33.2/33.3. `StratifiedGroupKFold` would mean redoing phase 3 for no gain | `features.split`, `select.run_selection` |
 | M11 | Primary metrics | **Default**: MAE / ROC AUC / macro F1 / F1 for tasks 1 / 2 / 3 / 4 | Metrics a "always say the common answer" model cannot fool | `select.PRIMARY` |
 
 ## 5. Evaluation, cost model and RQ2 (phase 4)
@@ -95,12 +96,17 @@ Status words:
 | E4 | Out-of-pocket rule: `oop = min(moop, min(s, D) + c * max(s - D, 0))`; total = 12 x premium + oop | Settled | Slide 15 | `costs.py` |
 | E5 | Copays ignored; all care assumed in-network and covered | Settled (stated limit) | The benefits file has no per-service copay or coinsurance | `costs.py`, report |
 | E6 | Simulation: test-set people aged 18 to 64, each placed in Cook (17031) and Champaign (17019) | Settled | Marketplace ages; MEPS has no county, so this is a scenario | `simulate.py` |
-| E7 | Four strategies: `lowest_premium`, `plan_features`, `healthmatch` (predicted spend), `oracle` (actual spend); score = regret | Settled | Slide 15; regret = chosen plan's cost minus cheapest plan's cost, both at actual spending | `simulate.py` |
+| E7 | Strategies: `lowest_premium`, `plan_features`, four HealthMatch variants (E13), `oracle` (actual spend); score = regret | Settled (revised 2026-11-25) | Slide 15; regret = chosen plan's cost minus cheapest plan's cost, both at actual spending | `simulate.py` |
 | E8 | Regret reported by **actual** care-need tier | Settled | RQ2 and H2 (slide 8) | `simulate.py` |
 | E9 | 9 MEHB plans' separate drug deductible ($500 to $8,100; 7 of them have a $0 medical deductible) | **Default**: stored as `drug_deductible`, not used by the cost rule | See O2 | `clean_cms`, `costs.py` |
 | E10 | 2023 to 2026 dollars | **Default**: sensitivity runs at 1.0 and 1.10 (1.10 is UNVERIFIED) | See O5 | `simulate.py` |
 | E11 | Dental and vision inside `TOTEXP23` | **Default**: state as a limitation | See O6 | report |
 | E12 | `plan_features` strategy ranks by 12 x premium + deductible | **Default** | See O7 | `simulate.py` |
+| E13 | Four HealthMatch variants: `log` (task 1 winner), `dollars` (same RF, plain-dollar target), `tweedie` (XGBoost Tweedie loss, fixed settings: power 1.5, depth 3, not tuned), `expected` (sum of P(tier) x average cost of training adults in that tier, using the task 3 winner) | **User, 2026-11-25** (resolves O11) | The log model predicts too low for big spenders; plan choice needs the cost spread, not one number | `simulate.rq2_models` |
+| E14 | Which variant is "HealthMatch" is chosen by **out-of-fold regret on training adults** (8,466 people, Cook + Champaign, 2023 dollars), never on the test set. Winner: `expected` ($447 vs log $600, tweedie $726, dollars $752) | Result (2026-11-25) | Keeps the test set untouched for the choice | `reports/rq2_choice.json` |
+| E15 | Capped R2 at $46,750: spending above it changes no plan's out-of-pocket cost (largest D + (MOOP - D) / c in the catalog) | **User, 2026-11-25** | Shows accuracy in the range that drives plan choice; always shown next to plain R2 | `costs.spend_ceiling`, `evaluate.py` |
+| E16 | RQ2 gap = HealthMatch regret minus lowest-premium regret per person, 95% bootstrap interval (1,000 resamples of people, seed 517) | Settled (2026-11-25) | An interval crossing 0 is reported as "about equal" | `simulate.regret_gap`, `reports/regret_gap.csv` |
+| E17 | In Cook the `expected` variant moves every adult off the cheapest plan (Expanded Bronze, $421.55/month, $9,000 deductible) to dearer plans, most often a $0-deductible 50% coinsurance Bronze at $476.36 | Result, stated limit (2026-11-25) | Real $0-deductible plans charge copays that the cost rule ignores (E5), so this plan may look better here than in real life | report |
 
 ## 6. UI (phase 5)
 
@@ -123,6 +129,8 @@ Status words:
 | Hand-built county to rating area table | CMS files do not include it |
 | 148 unknown-age people kept in the table with age unknown, left out of modeling | Reason UNVERIFIED in MEPS docs; guessing would invent data |
 | Drug deductibles of 9 plans not modeled (default) | Simplification of the cost rule |
+| Plans ranked by expected cost over care-need tiers (not only by one predicted dollar amount); four ranking variants compared | The log-target spending model predicts too low for big spenders (E13, E14) |
+| Capped R2 and a 95% interval on the regret gap added | Honest reading of weak dollar accuracy and of small regret differences (E15, E16) |
 | The $8,000 "Patient A" on slide 16 is an invented illustration, not model output | Must be labeled so in the report |
 
 ## 8. Open decisions (defaults apply until the user decides)
@@ -131,15 +139,22 @@ Status words:
 |---|---|---|---|
 | O2 | Add the separate drug deductible of the 9 MEHB plans to the cost rule? | Ignore, store it only | Phase 4 |
 | O3 | Primary metrics for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 | Phase 3 |
-| O11 | Spending prediction used to rank plans (RQ2): every regression winner is a log-target model, which predicts near a "typical" value and too low for big spenders | Use the task 1 winner as is; check in phase 4 whether it biases plan choice, and compare with a raw-dollar model if it does | Phase 4 |
 | O5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use an official medical price index | Phase 4 |
 | O6 | Dental and vision inside `TOTEXP23` | Limitation only (optional extra run without them) | Phase 4 |
 | O7 | `plan_features` rule | 12 x premium + deductible (alternative: + MOOP) | Phase 4 |
 | O8 | Colab Python version and private-repo access | UNVERIFIED; read-only token in Colab Secrets | Phase 4 |
 | O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
 | O10 | Deploy the UI | Local only | Phase 5 |
+| O12 | Add MEPS 2024 (HC-256, scheduled August 2026, release not verified) as an out-of-time test: train on 2023, test on 2024 | Not done; 2025 data does not exist yet (about August 2027). Pooling years now would redo phases 1 to 3 | After phase 4 |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-25** Phase 4 run. Test set scored once (`reports/test_results.csv`): `demo_health` beats `demo` in all
+  4 tasks. RQ2: HealthMatch (`expected`, E14) cuts mean regret in Cook from $1,001 to $555 a year; in Champaign
+  it is about equal to lowest premium ($297 vs $304). Details: `reports/phase4_results.md`.
+- **2026-11-25** User: add the four RQ2 improvements to phase 4 (judge by regret, compare log / dollars / Tweedie,
+  expected-cost ranking, capped R2). O11 resolved by E13 to E15. User asked about stratification (M14, not
+  needed) and about MEPS 2024 / 2025 (O12).
 
 - **2026-11-25** Phase 3 run: 32 cross-validated rows, `demo_health` beats `demo` in all 4 tasks and every task
   beats its baseline (M12, `reports/phase3_selection.md`). New open decision O11 (log-target winner and RQ2).
