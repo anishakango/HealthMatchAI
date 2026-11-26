@@ -6,6 +6,11 @@ Newest first. Add an entry whenever the user corrects course or confirms an appr
 
 ## 2026-11-25
 
+### User wants feature work considered (O13)
+User: no features were built; wants a correlation plot, combined features ("specific arithmetics") and asked why no
+finance inputs. Recorded as SUMMARY O13. Any new feature set is judged by CV on training rows only, because the test
+set was already used once; report it as an extra experiment.
+
 ### Phase 4: judge the spending model by plan-choice regret, not R2
 User saw R2 0.014 and asked what to do; agreed ("go ahead, add those to phase 4") to: judge task 1 by RQ2 regret,
 compare log / plain-dollar / Tweedie targets, add expected-cost ranking, report capped R2. The ranking variant is

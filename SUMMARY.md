@@ -145,6 +145,7 @@ Status words:
 | O8 | Colab Python version and private-repo access | UNVERIFIED; read-only token in Colab Secrets | Phase 4 |
 | O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
 | O10 | Deploy the UI | Local only | Phase 5 |
+| O13 | Feature work (user, 2026-11-25): correlation heatmap; built features (condition count, heart / lung / metabolic groups, worse health rating, any limitation, age x conditions); finance inputs (family income, poverty level) | Not done. Judge by CV on training rows only (test set already used once), report as an extra experiment. Insurance stays out (leakage rule) | Before the PR2.2 report |
 | O12 | Add MEPS 2024 (HC-256, scheduled August 2026, release not verified) as an out-of-time test: train on 2023, test on 2024 | Not done; 2025 data does not exist yet (about August 2027). Pooling years now would redo phases 1 to 3 | After phase 4 |
 
 ## 9. Decision log (newest first)
