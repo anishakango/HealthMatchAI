@@ -112,8 +112,20 @@ Goal: score each winner once on the test set (RQ1) and simulate plan choice (RQ2
       rebuilds everything (checked locally: same outputs; 4 CSV/JSON files differ only by float noise below 1e-12). Colab run not done here (O8).
 - [x] **4.10 Tests.** (2026-11-25) `test_evaluate.py`, `test_costs.py`, `test_simulate.py`, `test_train.py`.
 - [x] **4.11 Commit** code, tests, notebook, `reports/`, `artifacts/models/`.
-- [ ] **4.12 Optional: MEPS 2024 out-of-time test** (O12). Train on 2023, test on 2024 people. Only if the user
-      asks and the HC-256 file is confirmed released.
+## Phase 4b: Pool MEPS 2023 + 2024 (SUMMARY D8, user 2026-11-25)
+
+Goal: learn from about 38,000 people instead of 18,919, with a fresh untouched test set.
+
+- [ ] **P.1 Download HC-256** (2024 consolidated, Stata zip), freeze its SHA-256 in `download.SOURCES` and `DATA.md`.
+- [ ] **P.2 Check the 2024 columns**: same 21 inputs under `*24` names (`AGE24X`, `REGION24`, `TOTEXP24`,
+      `PERWT24F`); same missing codes; record differences in SUMMARY.
+- [ ] **P.3 Dollar conversion** (O12): read AHRQ's pooling guidance, pick the index and target year, record it.
+- [ ] **P.4 `clean_meps`**: one table for both years (column `year` kept for checks only, not a model input),
+      spending in one year's dollars.
+- [ ] **P.5 Grouping**: people in both years (same `DUPERSID`) and their households always on the same side of
+      the split and the CV folds.
+- [ ] **P.6 Rerun phase 3** (cutoffs on new training rows, selection) and **phase 4** (one test score, RQ2).
+- [ ] **P.7 Compare** with the 2023-only results and write it up; update tests and contract numbers.
 
 ## Phase 5: UI ([doc](artifacts/docs/phases/phase5_ui.md))
 

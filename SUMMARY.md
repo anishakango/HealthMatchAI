@@ -22,6 +22,7 @@ Status words:
 | D5 | Read MEPS `.dta` with `convert_categoricals=False`; read CMS CSVs with every cell as text | Settled | Keeps numeric codes (incl. missing codes) and stops pandas from mangling IDs such as `0-14` | `load.py` |
 | D6 | County to rating area comes from a hand-built table (102 counties, 13 areas), matched by FIPS code, not by name | Settled | CMS files do not include it; CMS spells "Vermillion" for Vermilion County | `artifacts/data/reference/il_county_rating_area.csv` |
 | D7 | A "data contract" (about 20 facts) is checked by tests; a failing contract test is never fixed by editing the number | Settled | The test is the alarm; find why the data changed | `tests/test_load.py`, `tests/test_download.py` |
+| D8 | Pool MEPS 2023 (HC-251) and 2024 (HC-256, released 2026-08-28, about 19,140 people); year is not a model input; dollars converted to one year (O12); people in both years grouped so none is on both sides of the split | **User, 2026-11-25** | More people to learn patterns from; patterns, not the year, are what the model needs; gives a fresh, untouched test set | phases 1 to 4 (rerun) |
 
 ## 2. Cleaning
 
@@ -146,9 +147,12 @@ Status words:
 | O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
 | O10 | Deploy the UI | Local only | Phase 5 |
 | O13 | Feature work (user, 2026-11-25): correlation heatmap; built features (condition count, heart / lung / metabolic groups, worse health rating, any limitation, age x conditions); finance inputs (family income, poverty level) | Not done. Judge by CV on training rows only (test set already used once), report as an extra experiment. Insurance stays out (leakage rule) | Before the PR2.2 report |
-| O12 | Add MEPS 2024 (HC-256, scheduled August 2026, release not verified) as an out-of-time test: train on 2023, test on 2024 | Not done; 2025 data does not exist yet (about August 2027). Pooling years now would redo phases 1 to 3 | After phase 4 |
+| O12 | Dollar conversion for pooling 2023 + 2024 (D8): which price index, and which target year (2024 or 2026, which would also settle O5) | Default: a health-care price index per AHRQ pooling guidance (UNVERIFIED until read); target year 2024 | Before pooling |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-25** User: include MEPS 2024, pooled with 2023, year not an input (D8). Phases 1 to 4 will be rerun
+  on the pooled data; current phase 3 / 4 results become the 2023-only version. O12 now covers the dollar conversion.
 
 - **2026-11-25** Phase 4 run. Test set scored once (`reports/test_results.csv`): `demo_health` beats `demo` in all
   4 tasks. RQ2: HealthMatch (`expected`, E14) cuts mean regret in Cook from $1,001 to $555 a year; in Champaign
