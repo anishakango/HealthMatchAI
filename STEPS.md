@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phases 1 to 4 and the EDA doc done (2026-11-25). Next: Phase 5 (UI).
+Status: Phases 1 to 4 done on 2023 data (2026-11-25). Now: redo on 2023 + 2024 (Phase 4b), waiting on D12.
 
 ---
 
@@ -117,9 +117,11 @@ Goal: score each winner once on the test set (RQ1) and simulate plan choice (RQ2
 Goal: learn from about 38,000 people instead of 18,919, with a fresh untouched test set.
 
 - [ ] **P.1 Download HC-256** (2024 consolidated, Stata zip), freeze its SHA-256 in `download.SOURCES` and `DATA.md`.
+      Downloaded 2026-11-25 (5,793,875 bytes, SHA-256 `81a14caebc57fe3eb71b0e47bea7c113091d756e09c4c1b95c74e309da78aca5`);
+      not yet in `download.SOURCES`.
 - [ ] **P.2 Check the 2024 columns**: same 21 inputs under `*24` names (`AGE24X`, `REGION24`, `TOTEXP24`,
       `PERWT24F`); same missing codes; record differences in SUMMARY.
-- [ ] **P.3 Dollar conversion** (O12): read AHRQ's pooling guidance, pick the index and target year, record it.
+- [x] **P.3 Dollar conversion** (2026-11-25): 2023 x 1.0275 to 2024 dollars, PCE Health index (SUMMARY D9).
 - [ ] **P.4 `clean_meps`**: one table for both years (column `year` kept for checks only, not a model input),
       spending in one year's dollars.
 - [ ] **P.5 Grouping**: people in both years (same `DUPERSID`) and their households always on the same side of

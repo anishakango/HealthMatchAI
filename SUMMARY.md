@@ -23,6 +23,10 @@ Status words:
 | D6 | County to rating area comes from a hand-built table (102 counties, 13 areas), matched by FIPS code, not by name | Settled | CMS files do not include it; CMS spells "Vermillion" for Vermilion County | `artifacts/data/reference/il_county_rating_area.csv` |
 | D7 | A "data contract" (about 20 facts) is checked by tests; a failing contract test is never fixed by editing the number | Settled | The test is the alarm; find why the data changed | `tests/test_load.py`, `tests/test_download.py` |
 | D8 | Pool MEPS 2023 (HC-251) and 2024 (HC-256, released 2026-08-28, about 19,140 people); year is not a model input; dollars converted to one year (O12); people in both years grouped so none is on both sides of the split | **User, 2026-11-25** | More people to learn patterns from; patterns, not the year, are what the model needs; gives a fresh, untouched test set | phases 1 to 4 (rerun) |
+| D9 | Dollars: 2023 spending x 1.0275 = 2024 dollars (BEA PCE Health services price index, FRED DHLCRG3A086NBEA: 2023 114.650, 2024 117.800, read 2026-11-25); AHRQ says to use a health price index when pooling | **User, 2026-11-25** (resolves O12) | Same dollars before pooling; 2026 stays a sensitivity check (O5) | `clean_meps` (to build) |
+| D10 | Training weights: 0.55 per row for people in one year only, 0.45 per row for people in both years | **User, 2026-11-25** | Repeat people should not sway the models | `select`, `train` (to build) |
+| D11 | Split and CV grouped by household `DUID`. A household keeps its `DUID` across years (checked: all 8,845 repeat people), so a person's two years are always on the same side | Default, flagged to user 2026-11-25 | Same-person spending is linked across years (rank correlation 0.67), so a free split would inflate test scores | `features.split` |
+| D12 | Repeat people: keep both rows, or merge the 2,616 (30%) with identical answers in both years? Check: even they change spending a lot (median $1,394; only 23% within 25%) | **Open, asked 2026-11-25**; recommended: keep both rows | Two years = two real outcomes for one profile | pending |
 
 ## 2. Cleaning
 
@@ -147,9 +151,13 @@ Status words:
 | O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
 | O10 | Deploy the UI | Local only | Phase 5 |
 | O13 | Feature work (user, 2026-11-25): correlation heatmap; built features (condition count, heart / lung / metabolic groups, worse health rating, any limitation, age x conditions); finance inputs (family income, poverty level) | Not done. Judge by CV on training rows only (test set already used once), report as an extra experiment. Insurance stays out (leakage rule) | Before the PR2.2 report |
-| O12 | Dollar conversion for pooling 2023 + 2024 (D8): which price index, and which target year (2024 or 2026, which would also settle O5) | Default: a health-care price index per AHRQ pooling guidance (UNVERIFIED until read); target year 2024 | Before pooling |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-25** HC-256 (2024) downloaded: 19,140 people, 1,615 columns, same 21 input names and missing codes,
+  161 unknown ages, 8,845 people also in 2023. User: dollars to 2024 (D9), weights 0.55 / 0.45 (D10). Household
+  grouping kept (D11). D12 (merge identical repeat rows?) waiting for the user. Plan: redo all phases, with
+  correlations and feature creation first (O13), then more models (two-part, small neural net).
 
 - **2026-11-25** User: include MEPS 2024, pooled with 2023, year not an input (D8). Phases 1 to 4 will be rerun
   on the pooled data; current phase 3 / 4 results become the 2023-only version. O12 now covers the dollar conversion.
