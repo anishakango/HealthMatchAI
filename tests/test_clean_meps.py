@@ -49,3 +49,29 @@ def test_person_table_real():
     assert p.HIBPDX.sum() == 5667 and p.DIABDX_M18.sum() == 2154
     assert (p[HEALTH_STATUS] < 0).sum().sum() == 0           # no missing code survived
     assert "OBTOTV23" not in p.columns and "TOTSLF23" not in p.columns   # no leakage columns
+
+
+def test_pool_years_converts_2023_dollars_and_weights_repeat_people():
+    from healthmatch.clean_meps import HC256_COLUMNS, _clean, pool_years
+    from healthmatch.schema import DOLLARS_2023_TO_2024
+    raw = pd.DataFrame({c: [1, 1] for c in HC256_COLUMNS})
+    raw["DUPERSID"], raw["DUID"], raw["TOTEXP24"] = ["A", "B"], [1, 2], [500.0, 0.0]
+    from healthmatch.schema import RENAME_2024
+    people_2023 = _clean(raw.rename(columns=RENAME_2024).head(1))
+    out = pool_years(people_2023.assign(TOTEXP23=1000.0), raw).set_index("row_id")
+    assert out.loc["A_2023", "TOTEXP23"] == round(1000 * DOLLARS_2023_TO_2024, 2)
+    assert out.loc["A_2024", "TOTEXP23"] == 500                     # 2024 already in 2024 dollars
+    assert out.in_both_years.to_dict() == {"A_2023": 1, "A_2024": 1, "B_2024": 0}
+    assert out.train_weight.to_dict() == {"A_2023": 0.45, "A_2024": 0.45, "B_2024": 0.55}
+
+
+@pytest.mark.data
+def test_pooled_table_real():
+    import pandas as pd
+
+    from healthmatch.paths import PROCESSED
+    p = pd.read_parquet(PROCESSED / "persons.parquet")
+    assert len(p) == 38059 and p.row_id.is_unique
+    assert p.year.value_counts().to_dict() == {2024: 19140, 2023: 18919}
+    assert p.in_both_years.sum() == 2 * 8845
+    assert p.AGE23X.isna().sum() == 148 + 161

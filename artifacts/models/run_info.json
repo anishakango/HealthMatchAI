@@ -1,0 +1,21 @@
+{
+  "made_utc": "2026-11-28T23:34:35+00:00",
+  "git_commit": "c2d4bd2",
+  "python": "3.13.5",
+  "scikit_learn": "1.9.1",
+  "xgboost": "3.4.1",
+  "pandas": "3.1.1",
+  "shap": "0.54.1",
+  "data": "MEPS HC-251 (2023) + HC-256 (2024), 2024 dollars",
+  "product_feature_set": "demo_health",
+  "train_rows": {
+    "2023": 14906,
+    "2024": 15225
+  },
+  "test_rows": {
+    "2023": 3865,
+    "2024": 3754
+  },
+  "train_households": 10810,
+  "test_households": 2703
+}

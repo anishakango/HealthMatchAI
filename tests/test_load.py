@@ -53,3 +53,20 @@ def test_county_reference():
     assert set(counties.rating_area) == set(range(1, 14))
     lookup = counties.set_index("county_fips").rating_area
     assert lookup["17031"] == 1 and lookup["17019"] == 9      # Cook, Champaign
+
+
+def test_hc256_contract():
+    """MEPS 2024 (HC-256), checked 2026-11-28."""
+    from healthmatch.load import load_hc256
+    a = load_hc256()
+    assert a.shape == (19140, 1615)
+    t = a.TOTEXP24
+    assert t.median() == 2021.5 and round(t.mean()) == 9333 and t.min() == 0
+    assert round((t == 0).mean() * 100, 1) == 13.9
+    assert (a.AGE24X == -1).sum() == 161 and ((a.AGE24X == -1) == (a.REGION24 == -1)).all()
+    assert (a.PERWT24F == 0).sum() == 457
+    assert (a.select_dtypes("number") == -9).sum().sum() == 0
+    assert a.PANEL.value_counts().to_dict() == {29: 10127, 28: 9013}
+    b = load_hc251(columns=["DUPERSID", "DUID"])
+    both = a[["DUPERSID", "DUID"]].merge(b, on="DUPERSID", suffixes=("", "_2023"))
+    assert len(both) == 8845 and (both.DUID == both.DUID_2023).all()   # a household keeps its DUID

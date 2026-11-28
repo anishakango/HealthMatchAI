@@ -19,7 +19,11 @@ def _transformed(prep, X: pd.DataFrame) -> pd.DataFrame:
 
 def shap_values(pipe: Pipeline, X: pd.DataFrame, background: pd.DataFrame) -> shap.Explanation:
     prep, model = _split(pipe)
-    explainer = shap.Explainer(model, _transformed(prep, background))   # picks Tree or Linear explainer
+    data = _transformed(prep, background)
+    try:
+        explainer = shap.Explainer(model, data)            # picks Tree or Linear explainer
+    except TypeError:                                      # neural net, two-part: explain the output function
+        explainer = shap.Explainer(getattr(model, "predict_proba", model.predict), data)
     return explainer(_transformed(prep, X))
 
 

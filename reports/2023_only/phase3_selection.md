@@ -1,8 +1,11 @@
 # Phase 3 results: model selection by cross-validation
 
+> **Archived 2023-only run** (made at commit `573b1ae`). Its files now live in `reports/2023_only/` and
+> `artifacts/models/2023_only/`. The current run pools MEPS 2023 + 2024: see `reports/results.md`.
+
 Made by `python -m healthmatch.select` on 2026-11-25 (scikit-learn 1.9.1, xgboost 3.4.1). Raw numbers:
 `reports/cv_results.csv` (32 rows), winners: `reports/selection.json`, training cutoffs:
-`artifacts/models/cutoffs.json`. Decisions behind it: [SUMMARY.md](../SUMMARY.md) sections 3 and 4.
+`artifacts/models/cutoffs.json`. Decisions behind it: [SUMMARY.md](../../SUMMARY.md) sections 3 and 4.
 
 **Cross-validation (CV)** = split the training rows into 5 parts (whole households stay together), train on 4,
 score on the 5th, repeat 5 times, average. The **spread** (std) is how much the score wobbles between the 5 parts.

@@ -14,3 +14,7 @@ REFERENCE = ARTIFACTS / "data" / "reference"
 MODELS = ARTIFACTS / "models"
 REPORTS = ROOT / "reports"
 FIGURES = REPORTS / "figures"
+# Frozen 2023-only run (commit 573b1ae): kept for comparison, never overwritten.
+REPORTS_2023 = REPORTS / "2023_only"
+MODELS_2023 = MODELS / "2023_only"
+OOT_2024 = REPORTS / "oot_2024"     # 2023-only models scored on MEPS 2024 people (out-of-time test)

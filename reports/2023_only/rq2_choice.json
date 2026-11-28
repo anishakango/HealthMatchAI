@@ -1,0 +1,67 @@
+{
+  "healthmatch": "healthmatch_expected",
+  "oof_mean_regret": {
+    "healthmatch_dollars": 752.05,
+    "healthmatch_expected": 446.51,
+    "healthmatch_log": 600.01,
+    "healthmatch_tweedie": 726.44
+  },
+  "oof_mean_regret_by_tier": {
+    "healthmatch_dollars": {
+      "high": 813.94,
+      "low": 737.06,
+      "moderate": 712.68
+    },
+    "healthmatch_expected": {
+      "high": 1004.34,
+      "low": 236.15,
+      "moderate": 177.48
+    },
+    "healthmatch_log": {
+      "high": 1719.89,
+      "low": 47.88,
+      "moderate": 208.1
+    },
+    "healthmatch_tweedie": {
+      "high": 864.76,
+      "low": 690.95,
+      "moderate": 640.71
+    },
+    "lowest_premium": {
+      "high": 2069.25,
+      "low": 0.0,
+      "moderate": 192.84
+    },
+    "oracle": {
+      "high": 0.0,
+      "low": 0.0,
+      "moderate": 0.0
+    },
+    "plan_features": {
+      "high": 1246.73,
+      "low": 1559.94,
+      "moderate": 1160.43
+    }
+  },
+  "oof_spend_metrics_adults": {
+    "log": {
+      "mae": 6403.6287,
+      "rmse": 19505.4198,
+      "r2": -0.0233,
+      "r2_capped": -0.0327
+    },
+    "dollars": {
+      "mae": 7829.5116,
+      "rmse": 18244.4792,
+      "r2": 0.1047,
+      "r2_capped": 0.097
+    },
+    "tweedie": {
+      "mae": 7647.6108,
+      "rmse": 18317.6575,
+      "r2": 0.0975,
+      "r2_capped": 0.1122
+    }
+  },
+  "n_training_adults": 8466
+}

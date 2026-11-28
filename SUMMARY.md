@@ -26,7 +26,9 @@ Status words:
 | D9 | Dollars: 2023 spending x 1.0275 = 2024 dollars (BEA PCE Health services price index, FRED DHLCRG3A086NBEA: 2023 114.650, 2024 117.800, read 2026-11-25); AHRQ says to use a health price index when pooling | **User, 2026-11-25** (resolves O12) | Same dollars before pooling; 2026 stays a sensitivity check (O5) | `clean_meps` (to build) |
 | D10 | Training weights: 0.55 per row for people in one year only, 0.45 per row for people in both years | **User, 2026-11-25** | Repeat people should not sway the models | `select`, `train` (to build) |
 | D11 | Split and CV grouped by household `DUID`. A household keeps its `DUID` across years (checked: all 8,845 repeat people), so a person's two years are always on the same side | Default, flagged to user 2026-11-25 | Same-person spending is linked across years (rank correlation 0.67), so a free split would inflate test scores | `features.split` |
-| D12 | Repeat people: keep both rows, or merge the 2,616 (30%) with identical answers in both years? Check: even they change spending a lot (median $1,394; only 23% within 25%) | **Open, asked 2026-11-25**; recommended: keep both rows | Two years = two real outcomes for one profile | pending |
+| D12 | Repeat people keep **both rows** (one per year); none merged | Default (2026-11-28): user said "combine 2023 and 2024" without merging; was recommended | Two years = two real outcomes for one profile; even identical-answer people change spending a lot (median $1,394) | `clean_meps.pool_years` |
+| D13 | **Out-of-time test first**: the frozen 2023-only models scored on 2024 people, in 2023 dollars; main cohort = 10,203 people new in 2024 (never seen) | **User, 2026-11-28** | Shows whether patterns learned on one year hold on the next before pooling | `oot_2024.py`, `reports/oot_2024/` |
+| D14 | Runs are stored apart: the 2023-only run moved to `reports/2023_only/` and `artifacts/models/2023_only/` (reproducible at commit `573b1ae`); the pooled run is the current one in `reports/` and `artifacts/models/`, with `run_info.json` (commit, library versions, rows) | **User, 2026-11-28** ("store the models and all the run stuff properly") | Old results stay comparable, never overwritten | `paths.py`, `train.run_info` |
 
 ## 2. Cleaning
 
@@ -61,6 +63,20 @@ Status words:
 | X3 | `matplotlib` added now (phase 4 had planned it) | Settled (2026-11-25) | Needed for the EDA charts | `pyproject.toml` |
 | X4 | Plain-word labels (`CONDITION_LABELS` etc.) added to `schema.py` now, exactly as phase 5 step 1 defines them | Settled (2026-11-25) | Charts need them; one definition for EDA and app | `schema.py` |
 
+## 2c. Features (pooled run, user 2026-11-28)
+
+Chosen from the Spearman correlation check on **pooled training rows only** (`python -m healthmatch.correlations`,
+`reports/correlations.csv`, `reports/figures/correlation_heatmap.png`). User: "I dont want many only those which make sense".
+
+| # | Decision | Status | Why | Applied in |
+|---|---|---|---|---|
+| F1 | `n_chronic` = number of the 13 conditions (blank counts as no) | **Kept** | 0.516 with log spending, higher than any single input (age 0.417) | `features.add_built_features` |
+| F2 | `any_heart` = any of coronary heart disease, angina, heart attack, other heart disease | **Kept** | 0.288, above each of the 4 items (0.11 to 0.25), which move together (up to 0.47) | same |
+| F3 | `any_limit` = needs help with daily activities, everyday tasks, or health limits work | **Kept** | 0.293, above each item (0.16 to 0.28); items move together (0.34 to 0.56) | same |
+| F4 | Finance input: `POVCAT23` / `POVCAT24`, family income as a share of the poverty line (1 poor to 5 high) | **Kept** | 0.144: higher income, more care used (access). Insurance still excluded (M2) | `schema.FINANCE` |
+| F5 | Rejected: `age_x_chronic` (0.521 but 0.76 with age alone; trees learn it), `worst_rating` (0.271, same as the physical rating), `any_lung` (0.167), `limits_count` (same as F3) | Rejected | Adds nothing the inputs do not already say | `correlations.candidates` |
+| F6 | Third feature set `demo_health_plus` = 21 inputs + F1 to F4 (25); RQ1 still compares `demo` vs `demo_health` | Settled | Keeps the proposal's comparison; the extra set is an addition | `features.FEATURE_SETS` |
+
 ## 3. Targets (tasks 1 to 4)
 
 | # | Decision | Status | Why | Applied in |
@@ -89,6 +105,12 @@ Status words:
 | M12 | Phase 3 winners (`demo_health` / `demo`): spend RF log1p / Ridge log1p; any_spend RF / RF; tier Logistic / Logistic; very_high RF / Logistic | Result (2026-11-25) | One-spread rule picked the simpler model where XGBoost was only slightly better. Details: `reports/phase3_selection.md` | `reports/selection.json` |
 | M13 | Training cutoffs (exact): $641 / $4,373 / $20,616; training tiers 5,000 / 4,998 / 4,999; very high 1,501 | Result (2026-11-25) | Computed on the 14,997 training rows only (T6) | `artifacts/models/cutoffs.json` |
 | M14 | Split and folds are grouped by household but **not stratified** | Checked (2026-11-25, user asked) | Class shares already match: any spend 86.3% train vs 85.3% test, very high 10.0% vs 9.7%, tiers 33.3/33.3/33.3 vs 33.5/33.2/33.3. `StratifiedGroupKFold` would mean redoing phase 3 for no gain | `features.split`, `select.run_selection` |
+| M15 | More models (user, 2026-11-28): HistGradientBoosting (fast boosted trees), MLP neural net (1 or 2 hidden layers; regression on the log scale only), two-part model (chance of any spending x typical amount, `select.TwoPartRegressor`, regression only) | **User, 2026-11-28** | Pooled data (about 30,000 training rows) can support more flexible models; two-part matches the many $0 years | `select.candidates` |
+| M16 | Training weights D10 passed to every fit (`model__sample_weight`); CV scores stay unweighted | Settled (2026-11-28) | D10 | `select.fit_weights` |
+| M17 | The saved models and the UI use `demo_health_plus` only if its CV winner beats `demo_health`'s in **all 4 tasks**; else `demo_health`. Rule fixed before the run | Default (2026-11-28) | Extra questions for the user must pay off everywhere | `select.product_feature_set` |
+| M18 | Pooled split: 37,750 modeling rows (309 unknown ages out), train 30,131 (10,810 households) / test 7,619 (2,703); a person's two years always on one side | Result (2026-11-28) | D11 | `features.split` |
+| M19 | Pooled CV winners (`demo_health`): spend HistGB (MAE $7,406), any_spend HistGB (ROC AUC 0.789), tier HistGB (F1 0.533), very_high RF (F1 0.386). Product set = `demo_health` by M17 (plus won tasks 2 and 3 only) | Result (2026-11-28) | `reports/cv_results.csv`, `selection.json` | `artifacts/models/` |
+| M20 | Pooled training cutoffs (2024 dollars, exact): $668.30 / $4,757.90 / $21,999 | Result (2026-11-28) | Training rows only (T6) | `artifacts/models/cutoffs.json` |
 | M11 | Primary metrics | **Default**: MAE / ROC AUC / macro F1 / F1 for tasks 1 / 2 / 3 / 4 | Metrics a "always say the common answer" model cannot fool | `select.PRIMARY` |
 
 ## 5. Evaluation, cost model and RQ2 (phase 4)
@@ -104,15 +126,17 @@ Status words:
 | E7 | Strategies: `lowest_premium`, `plan_features`, four HealthMatch variants (E13), `oracle` (actual spend); score = regret | Settled (revised 2026-11-25) | Slide 15; regret = chosen plan's cost minus cheapest plan's cost, both at actual spending | `simulate.py` |
 | E8 | Regret reported by **actual** care-need tier | Settled | RQ2 and H2 (slide 8) | `simulate.py` |
 | E9 | 9 MEHB plans' separate drug deductible ($500 to $8,100; 7 of them have a $0 medical deductible) | **Default**: stored as `drug_deductible`, not used by the cost rule | See O2 | `clean_cms`, `costs.py` |
-| E10 | 2023 to 2026 dollars | **Default**: sensitivity runs at 1.0 and 1.10 (1.10 is UNVERIFIED) | See O5 | `simulate.py` |
+| E10 | 2024 to 2026 dollars | **Default (revised 2026-11-28)**: sensitivity at 1.0 and 1.054 = the 2024 to 2025 PCE Health rise (117.800 to 120.920) repeated once; the 2026 rate is UNVERIFIED | See O5 | `simulate.INFLATION` |
 | E11 | Dental and vision inside `TOTEXP23` | **Default**: state as a limitation | See O6 | report |
 | E12 | `plan_features` strategy ranks by 12 x premium + deductible | **Default** | See O7 | `simulate.py` |
-| E13 | Four HealthMatch variants: `log` (task 1 winner), `dollars` (same RF, plain-dollar target), `tweedie` (XGBoost Tweedie loss, fixed settings: power 1.5, depth 3, not tuned), `expected` (sum of P(tier) x average cost of training adults in that tier, using the task 3 winner) | **User, 2026-11-25** (resolves O11) | The log model predicts too low for big spenders; plan choice needs the cost spread, not one number | `simulate.rq2_models` |
+| E13 | Five HealthMatch variants (two-part added 2026-11-28, M15). Originally four: `log` (task 1 winner), `dollars` (same RF, plain-dollar target), `tweedie` (XGBoost Tweedie loss, fixed settings: power 1.5, depth 3, not tuned), `expected` (sum of P(tier) x average cost of training adults in that tier, using the task 3 winner) | **User, 2026-11-25** (resolves O11) | The log model predicts too low for big spenders; plan choice needs the cost spread, not one number | `simulate.rq2_models` |
 | E14 | Which variant is "HealthMatch" is chosen by **out-of-fold regret on training adults** (8,466 people, Cook + Champaign, 2023 dollars), never on the test set. Winner: `expected` ($447 vs log $600, tweedie $726, dollars $752) | Result (2026-11-25) | Keeps the test set untouched for the choice | `reports/rq2_choice.json` |
 | E15 | Capped R2 at $46,750: spending above it changes no plan's out-of-pocket cost (largest D + (MOOP - D) / c in the catalog) | **User, 2026-11-25** | Shows accuracy in the range that drives plan choice; always shown next to plain R2 | `costs.spend_ceiling`, `evaluate.py` |
 | E16 | RQ2 gap = HealthMatch regret minus lowest-premium regret per person, 95% bootstrap interval (1,000 resamples of people, seed 517) | Settled (2026-11-25) | An interval crossing 0 is reported as "about equal" | `simulate.regret_gap`, `reports/regret_gap.csv` |
 | E17 | In Cook the `expected` variant moves every adult off the cheapest plan (Expanded Bronze, $421.55/month, $9,000 deductible) to dearer plans, most often a $0-deductible 50% coinsurance Bronze at $476.36 | Result, stated limit (2026-11-25) | Real $0-deductible plans charge copays that the cost rule ignores (E5), so this plan may look better here than in real life | report |
 
+| E18 | Pooled RQ2: variant chosen on 16,837 training adults = `expected` again ($453; dollars $566, log $569, two-part $705, Tweedie $751). Test (4,183 adults, 2024 dollars): Cook gap -$473 (-$518 to -$429), moderate -$61, high -$2,128; Champaign +$7 (-$4 to +$17), about equal | Result (2026-11-28) | `reports/results.md` | `reports/regret_*.csv` |
+| E19 | Out-of-time result (D13): on 10,203 new 2024 people the 2023 models keep their scores (ROC AUC 0.787, tier F1 0.529, top-10% F1 0.399; MAE $7,429 in 2023 dollars) and Cook savings (-$524) | Result (2026-11-28) | Patterns hold across years | `reports/oot_2024/` |
 ## 6. UI (phase 5)
 
 | # | Decision | Status | Why | Applied in |
@@ -136,6 +160,9 @@ Status words:
 | Drug deductibles of 9 plans not modeled (default) | Simplification of the cost rule |
 | Plans ranked by expected cost over care-need tiers (not only by one predicted dollar amount); four ranking variants compared | The log-target spending model predicts too low for big spenders (E13, E14) |
 | Capped R2 and a 95% interval on the regret gap added | Honest reading of weak dollar accuracy and of small regret differences (E15, E16) |
+| MEPS 2024 pooled with 2023 (38,059 rows, 2024 dollars); 2023-only models first tested on 2024 people | More people; checks the patterns hold in a new year (D8, D13) |
+| Correlation check, 3 built features and an income input (third feature set) | User asked for feature work (F1 to F6) |
+| More models: HistGradientBoosting, MLP neural net, two-part model | User asked; more data (M15) |
 | The $8,000 "Patient A" on slide 16 is an invented illustration, not model output | Must be labeled so in the report |
 
 ## 8. Open decisions (defaults apply until the user decides)
@@ -144,15 +171,22 @@ Status words:
 |---|---|---|---|
 | O2 | Add the separate drug deductible of the 9 MEHB plans to the cost rule? | Ignore, store it only | Phase 4 |
 | O3 | Primary metrics for tasks 2 / 3 / 4 | ROC AUC / macro F1 / F1 | Phase 3 |
-| O5 | 2023 to 2026 inflation factor | 1.10 assumed (UNVERIFIED); could use an official medical price index | Phase 4 |
+| O5 | 2024 to 2026 inflation factor | 1.054 (2025 rise repeated; 2026 UNVERIFIED) | Phase 4 |
 | O6 | Dental and vision inside `TOTEXP23` | Limitation only (optional extra run without them) | Phase 4 |
 | O7 | `plan_features` rule | 12 x premium + deductible (alternative: + MOOP) | Phase 4 |
 | O8 | Colab Python version and private-repo access | UNVERIFIED; read-only token in Colab Secrets | Phase 4 |
 | O9 | Show tobacco rates in the UI | Non-tobacco only | Phase 5 |
 | O10 | Deploy the UI | Local only | Phase 5 |
-| O13 | Feature work (user, 2026-11-25): correlation heatmap; built features (condition count, heart / lung / metabolic groups, worse health rating, any limitation, age x conditions); finance inputs (family income, poverty level) | Not done. Judge by CV on training rows only (test set already used once), report as an extra experiment. Insurance stays out (leakage rule) | Before the PR2.2 report |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-28** Pooled run done (`reports/results.md`). Out-of-time test: 2023 patterns hold on new 2024 people
+  (E19). CV: HistGradientBoosting wins 3 of 4 tasks; product set stays `demo_health` (M17, M19). Hold-out: spending
+  R2 0.070 (capped 0.167) vs 0.023 / 0.061 in 2023; classification about the same. RQ2: Cook saves $473 a year per
+  adult, moderate tier now a real gain (H2 supported in Cook); Champaign about equal (E18).
+- **2026-11-28** User: test 2024 on the 2023 models first (D13), then pool, correlations and a few sensible
+  features (F1 to F6, O13 resolved), more models (M15), new hold-out test, store runs apart (D14), report. D12
+  defaulted to keeping both rows. HC-256 added to `download.SOURCES` and `DATA.md` with contract tests.
 
 - **2026-11-25** HC-256 (2024) downloaded: 19,140 people, 1,615 columns, same 21 input names and missing codes,
   161 unknown ages, 8,845 people also in 2023. User: dollars to 2024 (D9), weights 0.55 / 0.45 (D10). Household

@@ -4,6 +4,9 @@ Run:  python -m healthmatch.train
 """
 import json
 import logging
+import platform
+import subprocess
+from datetime import UTC, datetime
 
 import joblib
 import matplotlib
@@ -20,9 +23,9 @@ from healthmatch.costs import spend_ceiling
 from healthmatch.evaluate import evaluate_classifier, evaluate_regression, subgroup_errors
 from healthmatch.explain import shap_values
 from healthmatch.features import FEATURE_SETS, SEED, make_preprocessor, modeling_rows, split
-from healthmatch.paths import FIGURES, MODELS, PROCESSED, REPORTS
-from healthmatch.schema import MODEL_INPUTS, WEIGHT
-from healthmatch.select import candidates, restore_params
+from healthmatch.paths import FIGURES, MODELS, PROCESSED, REPORTS, ROOT
+from healthmatch.schema import WEIGHT, YEAR
+from healthmatch.select import candidates, fit_weights, restore_params
 from healthmatch.targets import TASKS, Cutoffs, add_targets
 
 log = logging.getLogger(__name__)
@@ -66,20 +69,36 @@ def save_shap_plot(pipe: Pipeline, task_name: str, X: pd.DataFrame, background: 
     plt.close("all")
 
 
+def run_info(train: pd.DataFrame, test: pd.DataFrame, product: str) -> dict:
+    """What produced this run: code version, libraries, data, rows. Saved next to the models."""
+    import sklearn
+    import xgboost
+    commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
+                            text=True, check=False).stdout.strip()
+    return {"made_utc": datetime.now(UTC).isoformat(timespec="seconds"), "git_commit": commit,
+            "python": platform.python_version(), "scikit_learn": sklearn.__version__,
+            "xgboost": xgboost.__version__, "pandas": pd.__version__, "shap": shap.__version__,
+            "data": "MEPS HC-251 (2023) + HC-256 (2024), 2024 dollars", "product_feature_set": product,
+            "train_rows": {str(k): int(v) for k, v in train[YEAR].value_counts().sort_index().items()},
+            "test_rows": {str(k): int(v) for k, v in test[YEAR].value_counts().sort_index().items()},
+            "train_households": int(train["DUID"].nunique()), "test_households": int(test["DUID"].nunique())}
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     train, test = load_split()
     cap = spend_ceiling(pd.read_parquet(MODELS / "plan_catalog.parquet"))
     log.info("capped R2 uses $%.0f: above it no plan's out-of-pocket cost changes", cap)
     selection = json.loads((REPORTS / "selection.json").read_text())
-    background = train[MODEL_INPUTS].sample(100, random_state=SEED)
+    product = selection["product_feature_set"]
+    background = train[FEATURE_SETS[product]].sample(100, random_state=SEED)
     FIGURES.mkdir(parents=True, exist_ok=True)
 
     rows, subgroup_tables, meta = [], [], {}
     for r in pd.read_csv(REPORTS / "cv_results.csv").itertuples(index=False):
         target, features = TASKS[r.task].target, FEATURE_SETS[r.feature_set]
         pipe = build(r.task, r.feature_set, r.model, json.loads(r.best_params))
-        pipe.fit(train[features], train[target])
+        pipe.fit(train[features], train[target], **fit_weights(train))
         out = outputs(pipe, r.task, test[features])
         if "dollars" in out:
             scores = evaluate_regression(test[target], out["dollars"], test[WEIGHT], cap=cap)
@@ -89,7 +108,7 @@ def main() -> None:
         log.info("%s / %s / %s: test %s", r.task, r.feature_set, r.model,
                  {k: round(v, 4) for k, v in scores.items()})
 
-        if r.feature_set != "demo_health" or selection[r.task]["demo_health"]["model"] != r.model:
+        if r.feature_set != product or selection[r.task][product]["model"] != r.model:
             continue
         metric, kind = SUBGROUP_METRIC[r.task]
         subgroup_tables.append(subgroup_errors(test, test[target], out[kind], metric).assign(task=r.task))
@@ -103,13 +122,14 @@ def main() -> None:
         if size_mb > MAX_ARTIFACT_MB:
             log.warning("%s is %.0f MB (limit %d)", path.name, size_mb, MAX_ARTIFACT_MB)
         meta[r.task] = {"model": r.model, "feature_set": r.feature_set, "features": features,
-                        "params": json.loads(r.best_params), "cv": selection[r.task]["demo_health"],
+                        "params": json.loads(r.best_params), "cv": selection[r.task][product],
                         "test": scores, "size_mb": round(size_mb, 1)}
 
     pd.DataFrame(rows).to_csv(REPORTS / "test_results.csv", index=False)
     pd.concat(subgroup_tables, ignore_index=True).to_csv(REPORTS / "subgroups.csv", index=False)
     (MODELS / "model_meta.json").write_text(json.dumps(meta, indent=2, default=float))
     background.to_parquet(MODELS / "shap_background.parquet", index=False)
+    (MODELS / "run_info.json").write_text(json.dumps(run_info(train, test, product), indent=2))
 
 
 if __name__ == "__main__":

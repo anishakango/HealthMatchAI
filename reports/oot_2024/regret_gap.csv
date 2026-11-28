@@ -1,0 +1,9 @@
+county,inflation,tier,n,mean_gap,ci_low,ci_high
+Champaign,1.0,all,5571,-6.82,-15.97,2.38
+Champaign,1.0,high,1758,-55.32,-84.21,-29.72
+Champaign,1.0,low,2023,11.99,5.8,19.31
+Champaign,1.0,moderate,1790,19.55,11.47,28.7
+Cook,1.0,all,5571,-524.01,-563.86,-485.98
+Cook,1.0,high,1758,-2141.19,-2211.79,-2067.22
+Cook,1.0,low,2023,459.81,446.32,473.31
+Cook,1.0,moderate,1790,-47.64,-76.66,-18.01

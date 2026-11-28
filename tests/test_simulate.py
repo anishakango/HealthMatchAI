@@ -15,8 +15,9 @@ def _people(spend: list[float], predicted: list[float],
             proba: list[list[float]] | None = None) -> pd.DataFrame:
     n = len(spend)
     proba = proba or [[1.0, 0.0, 0.0]] * n
-    return pd.DataFrame({"DUPERSID": [str(i) for i in range(n)], "AGE23X": [45] * n, "TOTEXP23": spend,
+    return pd.DataFrame({"row_id": [str(i) for i in range(n)], "AGE23X": [45] * n, "TOTEXP23": spend,
                          "pred_log": predicted, "pred_dollars": predicted, "pred_tweedie": predicted,
+                         "pred_two_part": predicted,
                          "p_low": [p[0] for p in proba], "p_moderate": [p[1] for p in proba],
                          "p_high": [p[2] for p in proba], "tier": ["low"] * n})
 

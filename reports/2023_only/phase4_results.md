@@ -1,8 +1,11 @@
 # Phase 4 results: test scores (RQ1) and plan choice (RQ2)
 
+> **Archived 2023-only run** (made at commit `573b1ae`). Its files now live in `reports/2023_only/` and
+> `artifacts/models/2023_only/`. The current run pools MEPS 2023 + 2024: see `reports/results.md`.
+
 Made by `python -m healthmatch.train` and `python -m healthmatch.simulate` on 2026-11-25. Raw numbers:
 `reports/test_results.csv` (32 rows), `subgroups.csv`, `confusion_*.csv`, `regret.csv`, `regret_by_tier.csv`,
-`regret_gap.csv`, `rq2_choice.json`. Figures: `reports/figures/`. Decisions: [SUMMARY.md](../SUMMARY.md) section 5.
+`regret_gap.csv`, `rq2_choice.json`. Figures: `reports/figures/`. Decisions: [SUMMARY.md](../../SUMMARY.md) section 5.
 
 **Test set** = the 3,774 people (20% of households) held back since phase 3. Each model was scored on it
 **once**; nothing was changed after seeing these numbers.

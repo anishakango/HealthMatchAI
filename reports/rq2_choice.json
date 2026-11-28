@@ -1,36 +1,42 @@
 {
   "healthmatch": "healthmatch_expected",
   "oof_mean_regret": {
-    "healthmatch_dollars": 752.05,
-    "healthmatch_expected": 446.51,
-    "healthmatch_log": 600.01,
-    "healthmatch_tweedie": 726.44
+    "healthmatch_dollars": 565.57,
+    "healthmatch_expected": 452.71,
+    "healthmatch_log": 568.52,
+    "healthmatch_tweedie": 750.72,
+    "healthmatch_two_part": 705.48
   },
   "oof_mean_regret_by_tier": {
     "healthmatch_dollars": {
-      "high": 813.94,
-      "low": 737.06,
-      "moderate": 712.68
+      "high": 1439.62,
+      "low": 151.74,
+      "moderate": 248.14
     },
     "healthmatch_expected": {
-      "high": 1004.34,
-      "low": 236.15,
-      "moderate": 177.48
+      "high": 994.95,
+      "low": 223.24,
+      "moderate": 224.57
     },
     "healthmatch_log": {
-      "high": 1719.89,
-      "low": 47.88,
-      "moderate": 208.1
+      "high": 1500.28,
+      "low": 115.22,
+      "moderate": 244.05
     },
     "healthmatch_tweedie": {
-      "high": 864.76,
-      "low": 690.95,
-      "moderate": 640.71
+      "high": 823.51,
+      "low": 723.82,
+      "moderate": 715.62
+    },
+    "healthmatch_two_part": {
+      "high": 885.24,
+      "low": 608.41,
+      "moderate": 653.91
     },
     "lowest_premium": {
-      "high": 2069.25,
+      "high": 2137.53,
       "low": 0.0,
-      "moderate": 192.84
+      "moderate": 220.95
     },
     "oracle": {
       "high": 0.0,
@@ -38,30 +44,36 @@
       "moderate": 0.0
     },
     "plan_features": {
-      "high": 1246.73,
-      "low": 1559.94,
-      "moderate": 1160.43
+      "high": 1291.0,
+      "low": 1555.97,
+      "moderate": 1121.71
     }
   },
   "oof_spend_metrics_adults": {
     "log": {
-      "mae": 6403.6287,
-      "rmse": 19505.4198,
-      "r2": -0.0233,
-      "r2_capped": -0.0327
+      "mae": 6775.4683,
+      "rmse": 22124.0847,
+      "r2": 0.0358,
+      "r2_capped": 0.0858
     },
     "dollars": {
-      "mae": 7829.5116,
-      "rmse": 18244.4792,
-      "r2": 0.1047,
-      "r2_capped": 0.097
+      "mae": 6793.5812,
+      "rmse": 22160.0438,
+      "r2": 0.0327,
+      "r2_capped": 0.0962
     },
     "tweedie": {
-      "mae": 7647.6108,
-      "rmse": 18317.6575,
-      "r2": 0.0975,
-      "r2_capped": 0.1122
+      "mae": 8274.5961,
+      "rmse": 21297.031,
+      "r2": 0.1066,
+      "r2_capped": 0.1204
+    },
+    "two_part": {
+      "mae": 8403.9995,
+      "rmse": 21538.574,
+      "r2": 0.0862,
+      "r2_capped": 0.0283
     }
   },
-  "n_training_adults": 8466
+  "n_training_adults": 16837
 }

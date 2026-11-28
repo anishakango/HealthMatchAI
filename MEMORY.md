@@ -115,3 +115,11 @@ Docs in `artifacts/docs/`, data in `artifacts/data/` (raw zips + extracted files
 | 6 | Dental + vision inside `TOTEXP23` | State as a limitation only |
 | 7 | `plan_features` strategy rule | Lowest 12 x premium + deductible |
 | 8 | Colab Python version | UNVERIFIED; private repo needs a read-only token in Colab Secrets |
+
+## 2026-11-28: pooled run (user plan)
+
+- User set the order: out-of-time test of 2023 models on 2024 first, then pool, correlations, a few features
+  ("only those which make sense"), preprocessing, more models, new hold-out test, store runs apart, report.
+  Why: check patterns hold across years before pooling. Applied: `oot_2024.py`, `reports/results.md`.
+- Runs are never overwritten: the 2023-only run lives in `reports/2023_only/` and `artifacts/models/2023_only/`.
+- `tests/test_select.py` takes about 7 minutes (21 grid searches on toy data); the pre-push hook is slower now.

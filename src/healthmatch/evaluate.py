@@ -49,11 +49,13 @@ def evaluate_classifier(y_true: pd.Series, proba: np.ndarray) -> dict[str, float
 
 
 def subgroups(people: pd.DataFrame) -> pd.DataFrame:
-    """Group labels per person: age band, sex, number of chronic conditions."""
+    """Group labels per person: age band, sex, number of chronic conditions, survey year (if present)."""
+    year = people["year"].astype(str) if "year" in people else pd.Series(pd.NA, index=people.index)
     return pd.DataFrame({
         "age": pd.cut(people["AGE23X"], AGE_EDGES, right=False, labels=AGE_LABELS),
         "sex": people["SEX"].map({1: "male", 2: "female"}),
         "chronic": pd.cut(people["n_chronic"], [0, 1, 2, 99], right=False, labels=["0", "1", "2+"]),
+        "year": year,
     }, index=people.index)
 
 

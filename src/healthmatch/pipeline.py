@@ -1,9 +1,9 @@
-"""Run every stage in order.  Run:  python -m healthmatch.pipeline   (about 25 minutes; select is slow)"""
+"""Run every stage in order.  Run:  python -m healthmatch.pipeline   (select takes about an hour)"""
 import logging
 
-from healthmatch import clean_cms, clean_meps, download, select, simulate, train
+from healthmatch import clean_cms, clean_meps, correlations, download, oot_2024, select, simulate, train
 
-STAGES = (download, clean_meps, clean_cms, select, train, simulate)
+STAGES = (download, clean_meps, clean_cms, oot_2024, correlations, select, train, simulate)
 
 
 def main() -> None:

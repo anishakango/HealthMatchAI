@@ -8,12 +8,26 @@ from sklearn.model_selection import GroupShuffleSplit
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 
-from healthmatch.schema import DEMOGRAPHICS, HOUSEHOLD_ID, MODEL_INPUTS
+from healthmatch.schema import CONDITIONS, DEMOGRAPHICS, FINANCE, HOUSEHOLD_ID, MODEL_INPUTS
 
 log = logging.getLogger(__name__)
 SEED = 517
-FEATURE_SETS: dict[str, list[str]] = {"demo": DEMOGRAPHICS, "demo_health": MODEL_INPUTS}
+# Built from the correlation check on pooled training rows (reports/correlations.csv, SUMMARY F1 to F3).
+HEART = ["CHDDX", "ANGIDX", "MIDX", "OHRTDX"]
+LIMITS = ["ADLHLP31", "IADLHP31", "ACTLIM31"]
+BUILT = ["n_chronic", "any_heart", "any_limit"]
+FEATURE_SETS: dict[str, list[str]] = {"demo": DEMOGRAPHICS, "demo_health": MODEL_INPUTS,
+                                      "demo_health_plus": [*MODEL_INPUTS, *BUILT, *FINANCE]}
 CATEGORICAL = ["SEX", "REGION23"]   # labels, not amounts -> one-hot
+
+
+def add_built_features(df: pd.DataFrame) -> pd.DataFrame:
+    """Condition count (blank counts as no), any heart condition, any limitation (blank only if all blank).
+
+    Used by cleaning and, later, by the UI on the answers a person types in.
+    """
+    return df.assign(n_chronic=df[CONDITIONS].fillna(0).sum(axis=1).astype(int),
+                     any_heart=df[HEART].max(axis=1), any_limit=df[LIMITS].max(axis=1))
 
 
 def modeling_rows(people: pd.DataFrame) -> pd.DataFrame:

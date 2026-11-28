@@ -1,6 +1,10 @@
-"""MEPS 2023 columns the project relies on: target, model inputs, keys, survey design."""
+"""MEPS columns the project relies on: target, model inputs, keys, survey design.
 
-TARGET = "TOTEXP23"  # total 2023 health-care spending, all payers
+The pooled table (2023 + 2024, SUMMARY D8) keeps the 2023 spellings: in it, TOTEXP23 is spending in 2024
+dollars for both years, AGE23X is age in that row's year, and the column `year` says which year a row is.
+"""
+
+TARGET = "TOTEXP23"  # total health-care spending in the year, all payers (2024 dollars in the pooled table)
 
 DEMOGRAPHICS = ["AGE23X", "SEX", "REGION23"]
 CONDITIONS = ["DIABDX_M18", "HIBPDX", "CHDDX", "ANGIDX", "MIDX", "OHRTDX", "STRKDX",
@@ -8,6 +12,18 @@ CONDITIONS = ["DIABDX_M18", "HIBPDX", "CHDDX", "ANGIDX", "MIDX", "OHRTDX", "STRK
 # Round-1 items: measured at the start of the year, so known before spending happens.
 HEALTH_STATUS = ["RTHLTH31", "MNHLTH31", "ADLHLP31", "IADLHP31", "ACTLIM31"]
 MODEL_INPUTS = [*DEMOGRAPHICS, *CONDITIONS, *HEALTH_STATUS]
+# Family income as a share of the poverty line, 1 poor ... 5 high income (SUMMARY O13, finance input).
+FINANCE = ["POVCAT23"]
+
+# MEPS 2024 (HC-256) names -> the pooled (2023) names. Every other input has the same name in both years.
+RENAME_2024 = {"TOTEXP24": "TOTEXP23", "AGE24X": "AGE23X", "REGION24": "REGION23", "PERWT24F": "PERWT23F",
+               "POVCAT24": "POVCAT23"}
+# 2023 dollars -> 2024 dollars: BEA PCE Health services price index 117.800 / 114.650 (SUMMARY D9).
+DOLLARS_2023_TO_2024 = 117.800 / 114.650
+YEAR = "year"               # 2023 or 2024; for checks and reports only, never a model input
+ROW_ID = "row_id"           # DUPERSID + year: unique per row (a person in both years has two rows)
+IN_BOTH_YEARS = "in_both_years"
+TRAIN_WEIGHT = "train_weight"   # 0.55 one-year people, 0.45 per row for two-year people (SUMMARY D10)
 
 ID_COLUMNS = frozenset({"DUID", "PID", "DUPERSID", "PANEL", "FAMID23", "RN", "EPCPIDX", "PHLDRIDX",
                         "ESTBIDX", "EPRSIDX", "INSURPRIVIDEX", "JOBSIDX"})

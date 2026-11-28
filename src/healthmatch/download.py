@@ -1,4 +1,4 @@
-"""Download the three source zips, verify their SHA-256, and unzip them.
+"""Download the four source zips, verify their SHA-256, and unzip them.
 
 Run:  python -m healthmatch.download
 """
@@ -41,6 +41,9 @@ SOURCES: dict[str, Source] = {
                    "82e321f4b372043154355de3257758a89728873b171ef2d12f5efff01fb7c0b1", MEPS_DIR),
     "h250": Source("https://meps.ahrq.gov/data_files/pufs/h250/h250dta.zip",
                    "d526b99f7f1611433fa68a231f58516a9e34330f256dcd1e7e6555f034a0f276", MEPS_DIR),
+    # Added 2026-11-28 (downloaded 2026-11-25): MEPS 2024 full-year file, pooled with 2023 (SUMMARY D8).
+    "h256": Source("https://meps.ahrq.gov/data_files/pufs/h256/h256dta.zip",
+                   "81a14caebc57fe3eb71b0e47bea7c113091d756e09c4c1b95c74e309da78aca5", MEPS_DIR),
     "cms_il_2026": Source("https://www.cms.gov/files/zip/illinoissbepuf2026.zip",
                           "59c46abf772009bc4783ae7336f4f27d72d67b13749eb1b9b5b649339491fb5e", CMS_DIR),
 }

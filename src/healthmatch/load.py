@@ -35,6 +35,11 @@ def load_hc251(columns: list[str] | None = None, meps_dir: Path = MEPS_DIR) -> p
     return _read_meps("h251", columns, meps_dir)
 
 
+def load_hc256(columns: list[str] | None = None, meps_dir: Path = MEPS_DIR) -> pd.DataFrame:
+    """MEPS 2024 full-year file (same layout as HC-251, with *24 names for year-specific columns)."""
+    return _read_meps("h256", columns, meps_dir)
+
+
 def load_hc250(columns: list[str] | None = None, meps_dir: Path = MEPS_DIR) -> pd.DataFrame:
     """MEPS 2023 person-round-plan insurance file: several rows per person."""
     return _read_meps("h250", columns, meps_dir)
@@ -57,6 +62,7 @@ def load_counties(reference_dir: Path = REFERENCE) -> pd.DataFrame:
 if __name__ == "__main__":
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     load_hc251(columns=["DUPERSID"])
+    load_hc256(columns=["DUPERSID"])
     load_hc250(columns=["DUPERSID"])
     for key, frame in load_cms().items():
         log.info("%s: %d rows x %d columns", key, *frame.shape)

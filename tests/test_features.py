@@ -2,7 +2,7 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from healthmatch.features import FEATURE_SETS, make_preprocessor, modeling_rows, split
+from healthmatch.features import FEATURE_SETS, add_built_features, make_preprocessor, modeling_rows, split
 
 
 def _people(n_households: int = 50) -> pd.DataFrame:
@@ -14,7 +14,20 @@ def _people(n_households: int = 50) -> pd.DataFrame:
 
 def test_feature_sets_match_spec():
     assert len(FEATURE_SETS["demo"]) == 3 and len(FEATURE_SETS["demo_health"]) == 21
-    assert set(FEATURE_SETS["demo"]) <= set(FEATURE_SETS["demo_health"])
+    assert len(FEATURE_SETS["demo_health_plus"]) == 25          # + 3 built + income (SUMMARY F1 to F4)
+    sets = {k: set(v) for k, v in FEATURE_SETS.items()}
+    assert sets["demo"] <= sets["demo_health"] <= sets["demo_health_plus"]
+
+
+def test_built_features():
+    from healthmatch.schema import CONDITIONS
+    df = pd.DataFrame({c: [0.0, np.nan] for c in CONDITIONS})
+    df.loc[0, ["MIDX", "HIBPDX"]] = 1.0
+    df["ADLHLP31"], df["IADLHP31"], df["ACTLIM31"] = [0.0, np.nan], [1.0, np.nan], [0.0, np.nan]
+    out = add_built_features(df)
+    assert out.n_chronic.tolist() == [2, 0]                   # blank counts as "no"
+    assert out.any_heart.iloc[0] == 1 and np.isnan(out.any_heart.iloc[1])   # all blank stays blank
+    assert out.any_limit.iloc[0] == 1
 
 
 def test_no_household_in_both_sides():
@@ -48,3 +61,15 @@ def test_real_split_sizes_and_train_cutoffs():
     assert not set(train.DUID) & set(test.DUID)
     c = fit_cutoffs(train.TOTEXP23)
     assert c.tier_low_max == 641 and c.tier_mid_max == 4373 and c.very_high_min == 20616
+
+
+@pytest.mark.data
+def test_pooled_split_keeps_people_and_households_together():
+    from healthmatch.paths import PROCESSED
+    people = modeling_rows(pd.read_parquet(PROCESSED / "persons.parquet"))
+    assert len(people) == 38059 - 309
+    train, test = split(people)
+    assert (len(train), len(test)) == (30131, 7619)             # computed 2026-11-28, scikit-learn 1.9.1
+    assert (train.DUID.nunique(), test.DUID.nunique()) == (10810, 2703)
+    assert not set(train.DUID) & set(test.DUID)
+    assert not set(train.DUPERSID) & set(test.DUPERSID)         # a person's two years stay on one side

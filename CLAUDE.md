@@ -57,7 +57,9 @@ picking the lowest premium (regret), by care-need tier?
   coinsurance and MOOP only.
 - County -> rating area: `artifacts/data/reference/il_county_rating_area.csv` (102 counties, 13 areas, FIPS
   matched to the service-area file; source CMS il-gra page). Cook 17031 = area 1, Champaign 17019 = area 9.
-- Sources + sha256: `artifacts/docs/phases/phase1_data_collection.md`.
+- Sources + sha256: `artifacts/docs/phases/phase1_data_collection.md`, `artifacts/DATA.md` (4 sources incl. HC-256).
+- Pooled table (SUMMARY D8 to D12): `persons.parquet` = 2023 + 2024 rows, 2023 column names kept, `TOTEXP23` in
+  2024 dollars for both years, `year` / `row_id` / `in_both_years` / `train_weight` columns. Split 30,131 / 7,619 rows.
 
 ## Decisions
 
@@ -126,4 +128,7 @@ reports/                   result tables + figures for the PR2.2 report
 - [x] Phase 3 code: `features`, `select`; CV results in `reports/` (`phase3_selection.md`) (2026-11-25)
 - [x] Phase 4 code: `evaluate`, `explain`, `train`, `costs`, `simulate`, `pipeline`, Colab notebook; results in
       `reports/phase4_results.md` (2026-11-25)
+- [x] Phase 4b: MEPS 2024 (HC-256) pooled with 2023 (38,059 rows, 2024 dollars); out-of-time test; correlations
+      and 3 built features + income; HistGB, MLP, two-part models; new hold-out test; results in
+      `reports/results.md`. 2023-only run archived in `reports/2023_only/`, `artifacts/models/2023_only/` (2026-11-28)
 - [ ] Phase 5 code

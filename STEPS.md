@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phases 1 to 4 done on 2023 data (2026-11-25). Now: redo on 2023 + 2024 (Phase 4b), waiting on D12.
+Status: Phases 1 to 4b done: pooled 2023 + 2024 run (2026-11-28, `reports/results.md`). Next: Phase 5 (UI).
 
 ---
 
@@ -112,22 +112,31 @@ Goal: score each winner once on the test set (RQ1) and simulate plan choice (RQ2
       rebuilds everything (checked locally: same outputs; 4 CSV/JSON files differ only by float noise below 1e-12). Colab run not done here (O8).
 - [x] **4.10 Tests.** (2026-11-25) `test_evaluate.py`, `test_costs.py`, `test_simulate.py`, `test_train.py`.
 - [x] **4.11 Commit** code, tests, notebook, `reports/`, `artifacts/models/`.
-## Phase 4b: Pool MEPS 2023 + 2024 (SUMMARY D8, user 2026-11-25)
+## Phase 4b: Pool MEPS 2023 + 2024 (SUMMARY D8, user 2026-11-25; plan set by user 2026-11-28)
 
-Goal: learn from about 38,000 people instead of 18,919, with a fresh untouched test set.
+Goal: learn from about 38,000 people instead of 18,919, with a fresh hold-out test set. Order set by the user:
+test 2024 on the 2023 models, pool, correlations and a few features, preprocessing, more models, hold-out test,
+store runs, report.
 
-- [ ] **P.1 Download HC-256** (2024 consolidated, Stata zip), freeze its SHA-256 in `download.SOURCES` and `DATA.md`.
-      Downloaded 2026-11-25 (5,793,875 bytes, SHA-256 `81a14caebc57fe3eb71b0e47bea7c113091d756e09c4c1b95c74e309da78aca5`);
-      not yet in `download.SOURCES`.
-- [ ] **P.2 Check the 2024 columns**: same 21 inputs under `*24` names (`AGE24X`, `REGION24`, `TOTEXP24`,
-      `PERWT24F`); same missing codes; record differences in SUMMARY.
+- [x] **P.1 HC-256 in `download.SOURCES`, `load.load_hc256`, `DATA.md`** (2026-11-28). Downloaded 2026-11-25
+      (5,793,875 bytes, SHA-256 `81a14cae...78aca5`). Contract test `test_load.test_hc256_contract`.
+- [x] **P.2 Check the 2024 columns** (2026-11-28): same 21 inputs; `*24` names only for age, region, spending,
+      weight, income (`schema.RENAME_2024`); same missing codes, no -9; 161 unknown ages; 457 zero weights.
 - [x] **P.3 Dollar conversion** (2026-11-25): 2023 x 1.0275 to 2024 dollars, PCE Health index (SUMMARY D9).
-- [ ] **P.4 `clean_meps`**: one table for both years (column `year` kept for checks only, not a model input),
-      spending in one year's dollars.
-- [ ] **P.5 Grouping**: people in both years (same `DUPERSID`) and their households always on the same side of
-      the split and the CV folds.
-- [ ] **P.6 Rerun phase 3** (cutoffs on new training rows, selection) and **phase 4** (one test score, RQ2).
-- [ ] **P.7 Compare** with the 2023-only results and write it up; update tests and contract numbers.
+- [x] **P.3b Archive the 2023-only run** (2026-11-28, D14): `reports/2023_only/`, `artifacts/models/2023_only/`.
+- [x] **P.3c Out-of-time test** (2026-11-28, D13): `python -m healthmatch.oot_2024` -> `reports/oot_2024/`.
+- [x] **P.4 `clean_meps`** (2026-11-28): `pool_years` -> 38,059 rows (2023: 18,919, 2024: 19,140), `year`,
+      `row_id`, `in_both_years`, `train_weight`; both rows kept for repeat people (D12).
+- [x] **P.5 Grouping** (2026-11-28): split by `DUID` keeps a person's two years together (test
+      `test_pooled_split_keeps_people_and_households_together`); weights 0.55 / 0.45 in every fit (M16).
+- [x] **P.5b Correlations and features** (2026-11-28): `python -m healthmatch.correlations`; kept `n_chronic`,
+      `any_heart`, `any_limit`, income `POVCAT23` (SUMMARY F1 to F6); third feature set `demo_health_plus`.
+- [x] **P.5c More models** (2026-11-28, M15): HistGradientBoosting, MLP, two-part; product set rule (M17).
+- [x] **P.6 Rerun phase 3** (2026-11-28; `python -m healthmatch.select`, about 50 minutes: cutoffs on pooled
+      training rows, 4 tasks x 3 sets x 7 models) and **phase 4** (`train`, `simulate`: one hold-out score, RQ2
+      with 5 variants). Models, `run_info.json` in `artifacts/models/`.
+- [x] **P.7 Report** (2026-11-28): `reports/results.md`; tests updated (`test_train`, `test_features`,
+      `test_clean_meps`, `test_load`, `test_select`).
 
 ## Phase 5: UI ([doc](artifacts/docs/phases/phase5_ui.md))
 

@@ -35,10 +35,11 @@ def test_classifier_on_the_confusion_example():
 
 def test_subgroup_buckets():
     people = pd.DataFrame({"AGE23X": [0, 17, 18, 64, 65, 85], "SEX": [1, 2, 1, 2, 1, 2],
-                           "n_chronic": [0, 0, 1, 2, 5, 3]})
+                           "n_chronic": [0, 0, 1, 2, 5, 3], "year": [2023, 2024] * 3})
     g = subgroups(people)
     assert g.age.tolist() == ["0-17", "0-17", "18-34", "50-64", "65+", "65+"]
     assert g.chronic.tolist() == ["0", "0", "1", "2+", "2+", "2+"]
+    assert g.year.tolist() == ["2023", "2024"] * 3
     assert g.notna().all().all()                       # every row lands in a bucket
 
 
