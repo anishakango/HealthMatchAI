@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phases 1 to 4b done: pooled 2023 + 2024 run (2026-11-28, `reports/results.md`). Next: Phase 5 (UI).
+Status: Phases 1 to 4b done: pooled 2023 + 2024 run (2026-11-28, `reports/results.md`); handover in `HANDOVER.md`. Next: Phase 5 (UI).
 
 ---
 
