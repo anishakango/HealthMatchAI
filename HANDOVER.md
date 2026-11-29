@@ -96,6 +96,7 @@ Winners (saved in `artifacts/models/`):
 | `STEPS.md` | Every step, ticked with dates |
 | `CLAUDE.md`, `MEMORY.md` | Notes for AI sessions |
 | `notebooks/healthmatch_colab.ipynb` | Run everything on Colab |
+| `app/streamlit_app.py` | The app (4 tabs) |
 
 Code files, one line each:
 
@@ -116,6 +117,7 @@ Code files, one line each:
 | `simulate.py` | Plan choice and regret |
 | `evaluate.py`, `explain.py` | Scores, SHAP explanations |
 | `pipeline.py` | Runs all steps in order |
+| `recommend.py` | The app's brain: answers in, predictions and ranked plans out |
 
 ## 9. How to run
 
@@ -140,7 +142,8 @@ Push with the venv active: a hook runs the tests first.
 
 ## 11. What is left
 
-- [ ] **Phase 5:** the Streamlit app (ages 18 to 64, health answers in, top 3 plans out; never stores answers).
+- [x] **Phase 5:** the app is done. Run: `PYTHONPATH=src streamlit run app/streamlit_app.py`. Four tabs: profile, care
+      outlook, best plans, why. Pick a sample person to try it. Why each model file is needed: `artifacts/models/README.md`.
 - [ ] **PR2.2 report:** 500 to 1,000 words, PDF. Use `reports/results.md` and `SUMMARY.md` section 7 (changes from proposal).
 - [ ] Open choices (defaults in place): drug deductibles ignored, tobacco prices not shown, app runs locally only.
 - [ ] Optional: switch the app to the plus input set (adds an income question; better tiers). One line in `select.product_feature_set`.

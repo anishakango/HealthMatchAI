@@ -147,6 +147,9 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 | U4 | Tobacco rates | **Default**: non-tobacco only | See O9 | `recommend.py` |
 | U5 | Deployment | **Default**: run locally; if deployed, private | Private graded coursework | README |
 
+| U6 | App ranks plans by **expected cost** over the tier chances (the RQ2 winner, E18), not by the single dollar estimate; shows the dollar estimate only as information | Settled (2026-11-29) | Same rule the test showed saves money | `recommend.rank_by_expected_cost` |
+| U7 | Four sections (tabs): profile, care outlook, best plans, why; 4 invented sample people; results update live; light navy theme with a few orange highlights | **User, 2026-11-29** | Simple and interactive for a class demo | `app/streamlit_app.py`, `.streamlit/config.toml` |
+| U8 | The "why" chart leaves out region (the same for everyone in Illinois) and shows each answer's value ("Arthritis: no") | Settled (2026-11-29) | A factor nobody can change explains nothing | `recommend.factor_label` |
 ## 7. Changes from the proposal (running list for PR2.2 report topic 2)
 
 | Change | Reason |
@@ -179,6 +182,9 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 | O10 | Deploy the UI | Local only | Phase 5 |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-29** Phase 5 app built (U6 to U8): `recommend.py`, Streamlit app with 4 tabs and sample people,
+  `artifacts/models/README.md` (why each file is needed), 16 tests pass. Streamlit pinned 1.66.1.
 
 - **2026-11-28** Pooled run done (`reports/results.md`). Out-of-time test: 2023 patterns hold on new 2024 people
   (E19). CV: HistGradientBoosting wins 3 of 4 tasks; product set stays `demo_health` (M17, M19). Hold-out: spending

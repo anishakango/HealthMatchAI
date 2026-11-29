@@ -7,7 +7,7 @@ behind the steps are in [SUMMARY.md](SUMMARY.md).
 Tick a box (`[x]`) when the step is done and add the date. Run every module the same way:
 `python -m healthmatch.<module>`. Before each commit: `ruff check --fix src tests` and `pytest`.
 
-Status: Phases 1 to 4b done: pooled 2023 + 2024 run (2026-11-28, `reports/results.md`); handover in `HANDOVER.md`. Next: Phase 5 (UI).
+Status: Phases 1 to 4b done: pooled 2023 + 2024 run (2026-11-28, `reports/results.md`); handover in `HANDOVER.md`. Phase 5 app done (2026-11-29). Next: PR2.2 report.
 
 ---
 
@@ -142,20 +142,22 @@ store runs, report.
 
 Goal: a local web page where someone enters a health profile and sees predictions and the top 3 plans.
 
-- [ ] **5.0 Setup.** Optional `app` extra with `streamlit` in `pyproject.toml`; `pip install -e ".[app]"`;
-      `pip freeze > requirements.txt`.
+- [x] **5.0 Setup.** (2026-11-29) `app = ["streamlit==1.66.1"]` extra in `pyproject.toml`; installed in `.venv`.
 - [x] **5.1 Labels in `schema.py`.** (2026-11-25, added early for the EDA charts) Plain-word label for every input column.
-- [ ] **5.2 Inputs.** Age 18 to 64, sex, county (102), 13 conditions, 2 health ratings, 3 limitations.
-- [ ] **5.3 Outputs.** Predicted spending, chance of any spending, care tier, high-spender risk, top 3 plans,
-      savings vs lowest premium, disclaimer top and bottom.
-- [ ] **5.4 `src/healthmatch/recommend.py`.** `Profile` (validated inputs) and `recommend()`; empty result for
-      an unknown county.
-- [ ] **5.5 `app/streamlit_app.py`.** The page. `streamlit run app/streamlit_app.py`.
-- [ ] **5.6 Security and privacy.** No login, stores nothing, never logs health answers, no raw HTML, local by
-      default (O10).
-- [ ] **5.7 Tests.** `test_recommend.py` (Patient A in Cook: 3 plans, sorted, no Catastrophic), `test_app.py`.
-- [ ] **5.8 `README.md`.** Install, rebuild, run, disclaimer.
-- [ ] **5.9 Commit.**
+- [x] **5.2 Inputs.** (2026-11-29) Age 18 to 64, sex, county (102), 13 conditions, 2 health ratings, 3 limitations;
+      4 invented sample people to start from (`recommend.SAMPLES`).
+- [x] **5.3 Outputs.** (2026-11-29) Expected cost, chance of any care, care tier with chances, very-costly-year
+      chance, top 3 plans, savings vs lowest premium, all plans with a metal filter, "why" chart, disclaimer top and
+      bottom. Four tabs: profile, care outlook, best plans, why (user, 2026-11-29).
+- [x] **5.4 `src/healthmatch/recommend.py`.** (2026-11-29) `Profile`, `recommend()`; plans ranked by expected cost
+      (SUMMARY U6); empty result for an unknown county. Why each model file is needed: `artifacts/models/README.md`.
+- [x] **5.5 `app/streamlit_app.py`.** (2026-11-29) Light navy theme in `.streamlit/config.toml`, orange highlights.
+      `PYTHONPATH=src streamlit run app/streamlit_app.py`. Checked in a browser: 4 tabs render, no errors.
+- [x] **5.6 Security and privacy.** (2026-11-29) No login, stores nothing, logs no answers, no raw HTML, usage
+      stats off, local only.
+- [x] **5.7 Tests.** (2026-11-29) `test_recommend.py` (12), `test_app.py` (4): 16 pass.
+- [x] **5.8 `README.md`.** (2026-11-29) Install, run, rebuild, disclaimer.
+- [x] **5.9 Commit.** (2026-11-29)
 
 ## Final deliverable: PR2.2 report
 

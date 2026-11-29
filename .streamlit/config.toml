@@ -1,0 +1,13 @@
+# Light theme: navy for controls and text, orange only for a few highlights (set in the app).
+[theme]
+base = "light"
+primaryColor = "#1F3A68"
+backgroundColor = "#F7F8FB"
+secondaryBackgroundColor = "#E8EEF6"
+textColor = "#14213D"
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"

@@ -131,4 +131,5 @@ reports/                   result tables + figures for the PR2.2 report
 - [x] Phase 4b: MEPS 2024 (HC-256) pooled with 2023 (38,059 rows, 2024 dollars); out-of-time test; correlations
       and 3 built features + income; HistGB, MLP, two-part models; new hold-out test; results in
       `reports/results.md`. 2023-only run archived in `reports/2023_only/`, `artifacts/models/2023_only/` (2026-11-28)
-- [ ] Phase 5 code
+- [x] Phase 5 code: `recommend.py`, `app/streamlit_app.py` (4 tabs, sample people), tests; run with
+      `PYTHONPATH=src streamlit run app/streamlit_app.py` (2026-11-29)
