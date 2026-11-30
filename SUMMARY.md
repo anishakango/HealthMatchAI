@@ -62,6 +62,7 @@ Status words:
 | X2 | EDA tables are unweighted except the weighted mean; adults-only for condition tables | Settled (2026-11-25) | Children were not asked most condition questions | `eda.py` |
 | X3 | `matplotlib` added now (phase 4 had planned it) | Settled (2026-11-25) | Needed for the EDA charts | `pyproject.toml` |
 | X4 | Plain-word labels (`CONDITION_LABELS` etc.) added to `schema.py` now, exactly as phase 5 step 1 defines them | Settled (2026-11-25) | Charts need them; one definition for EDA and app | `schema.py` |
+| X5 | Analytics charts of the pooled MEPS data and the CMS plans live in their own folder, `reports/analytics/` (`meps/`, `cms/`, `key_numbers.json`, README); built by `python -m healthmatch.analytics`; MEPS charts unweighted on rows with a known age, 2024 dollars, tiers from the training cutoffs | **User, 2026-11-30** | Data charts kept apart from model results; same rows as the models | `analytics.py`, `reports/analytics/` |
 
 ## 2c. Features (pooled run, user 2026-11-28)
 
@@ -183,6 +184,10 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 
 ## 9. Decision log (newest first)
 
+- **2026-11-30** User: more analytics visuals for MEPS and CMS in a separate folder. 14 charts in
+  `reports/analytics/` (X5). New facts: 2024 median spending $2,017 vs $1,859 in 2023 (2024 dollars); top 1% hold
+  20% of dollars; Cook has the lowest Silver premium of the 13 areas and Champaign (area 9) the highest; in Cook the
+  cheapest Gold costs less a month than the cheapest Silver.
 - **2026-11-29** User: make selections visible. Conditions and limitations are now click-to-select chips; each
   question shows "You selected" tags; a "Your answers" tag panel stays in the sidebar on every step (U7).
 

@@ -1,0 +1,44 @@
+{
+  "meps": {
+    "median_by_year": {
+      "2023": 1859.0,
+      "2024": 2017.0
+    },
+    "top1_share": 20.4,
+    "top10_share": 63.8,
+    "high_tier_pct_0_vs_5plus": [
+      15,
+      80
+    ],
+    "top10_pct_0_vs_5plus": [
+      2.8,
+      35.8
+    ]
+  },
+  "cms": {
+    "median_deductible": {
+      "Bronze": 10600.0,
+      "Catastrophic": 10600.0,
+      "Expanded Bronze": 7500.0,
+      "Gold": 2000.0,
+      "Silver": 6000.0
+    },
+    "plans_per_county": {
+      "min": 9,
+      "median": 9.0,
+      "max": 81
+    },
+    "cook_cheapest_monthly": {
+      "Expanded Bronze": 373.09,
+      "Silver": 496.82,
+      "Gold": 443.86
+    },
+    "median_high_year_oop": {
+      "Catastrophic": 9109.0,
+      "Expanded Bronze": 8607.0,
+      "Bronze": 9109.0,
+      "Silver": 7645.0,
+      "Gold": 5192.0
+    }
+  }
+}

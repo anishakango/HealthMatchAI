@@ -160,6 +160,8 @@ Goal: a local web page where someone enters a health profile and sees prediction
 - [x] **5.7 Tests.** (2026-11-29) `test_recommend.py` (12), `test_app.py` (4): 16 pass.
 - [x] **5.8 `README.md`.** (2026-11-29) Install, run, rebuild, disclaimer.
 - [x] **5.9 Commit.** (2026-11-29)
+- [x] **5.10 Analytics charts.** (2026-11-30, X5) `python -m healthmatch.analytics` -> 8 MEPS + 6 CMS charts in
+  `reports/analytics/`, explained in `reports/analytics/README.md`; test `tests/test_analytics.py`.
 
 ## Final deliverable: PR2.2 report
 
