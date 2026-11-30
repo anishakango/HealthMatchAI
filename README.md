@@ -20,8 +20,8 @@ pip install -e ".[dev,app]"
 PYTHONPATH=src streamlit run app/streamlit_app.py
 ```
 
-Opens at http://localhost:8501. Four sections: your profile, your care outlook, your best plans, why this
-result. Pick a sample person to try it. The app stores nothing and logs no answers; it runs only on your machine.
+Opens at http://localhost:8501. A step-by-step guide: start page, 2 question steps, then Tasks 1 to 5 one per page. Press Next to move on; pick a made-up
+sample person if you just want to see how it works. The app stores nothing and runs only on your machine.
 
 ## Rebuild everything from the raw data
 

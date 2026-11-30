@@ -148,11 +148,11 @@ Goal: a local web page where someone enters a health profile and sees prediction
       4 invented sample people to start from (`recommend.SAMPLES`).
 - [x] **5.3 Outputs.** (2026-11-29) Expected cost, chance of any care, care tier with chances, very-costly-year
       chance, top 3 plans, savings vs lowest premium, all plans with a metal filter, "why" chart, disclaimer top and
-      bottom. Four tabs: profile, care outlook, best plans, why (user, 2026-11-29).
+      bottom. Revised same day (user: too complicated): a step-by-step guide: start page, 2 question steps, then Tasks 1 to 5 one per page, Back / Next buttons.
 - [x] **5.4 `src/healthmatch/recommend.py`.** (2026-11-29) `Profile`, `recommend()`; plans ranked by expected cost
       (SUMMARY U6); empty result for an unknown county. Why each model file is needed: `artifacts/models/README.md`.
 - [x] **5.5 `app/streamlit_app.py`.** (2026-11-29) Light navy theme in `.streamlit/config.toml`, orange highlights.
-      `PYTHONPATH=src streamlit run app/streamlit_app.py`. Checked in a browser: 4 tabs render, no errors.
+      `PYTHONPATH=src streamlit run app/streamlit_app.py`. Checked in a browser: every step renders, no errors.
 - [x] **5.6 Security and privacy.** (2026-11-29) No login, stores nothing, logs no answers, no raw HTML, usage
       stats off, local only.
 - [x] **5.7 Tests.** (2026-11-29) `test_recommend.py` (12), `test_app.py` (4): 16 pass.

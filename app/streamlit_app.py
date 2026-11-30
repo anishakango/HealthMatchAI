@@ -1,9 +1,8 @@
-"""HealthMatch AI research prototype.  Run:  streamlit run app/streamlit_app.py
+"""HealthMatch AI research prototype.  Run:  PYTHONPATH=src streamlit run app/streamlit_app.py
 
-Four sections: 1 your profile, 2 your care outlook, 3 your best plans, 4 why this result.
+A step-by-step guide: a start page, 2 steps of questions, then the 5 project tasks one after another.
 The page stores nothing and logs no health answers (STEPS 5.6). All logic lives in healthmatch.recommend.
 """
-import pandas as pd
 import streamlit as st
 
 from healthmatch.recommend import (
@@ -12,27 +11,30 @@ from healthmatch.recommend import (
     MIN_AGE,
     SAMPLES,
     Profile,
-    factor_label,
     load_artifacts,
     recommend,
     sample,
 )
 from healthmatch.schema import CONDITION_LABELS, RATING_LABELS
 
-NAVY = "#1F3A68"
-OWN = "My own answers"
-MONEY_COLUMNS = ("Monthly premium", "Deductible", "Max out-of-pocket", "Expected yearly total")
-FIRST_SAMPLE = "45, diabetes + high blood pressure, Cook"
-DEFAULTS = {"age": 40, "sex": "Female", "county": "17031", "physical": 3, "mental": 3, "daily": False,
-            "tasks": False, "limited": False, **dict.fromkeys(CONDITION_LABELS, False)}
-TABLE = {"plan_name": "Plan", "metal_level": "Metal", "plan_type": "Type",
-         "monthly_premium": "Monthly premium",
-         "deductible": "Deductible", "moop": "Max out-of-pocket", "expected_total": "Expected yearly total"}
+STEPS = ["Start here", "1. About you", "2. Your health", "Task 1 · Yearly cost", "Task 2 · Any care?",
+         "Task 3 · Care level", "Task 4 · Very costly year?", "Task 5 · Best plan"]
+OWN = "No sample, I will answer myself"
+DEFAULTS = {"sample": OWN, "age": 40, "sex": "Female", "county": "17031", "physical": 3, "mental": 3,
+            "daily": False, "tasks": False, "limited": False, **dict.fromkeys(CONDITION_LABELS, False)}
 
 
 @st.cache_resource          # load the models once per server, not on every click
 def artifacts():
     return load_artifacts()
+
+
+def go(offset: int) -> None:
+    st.session_state.nav = STEPS[STEPS.index(st.session_state.nav) + offset]
+
+
+def restart() -> None:
+    st.session_state.nav = STEPS[0]
 
 
 def apply_sample() -> None:
@@ -56,144 +58,142 @@ def cash(x: float) -> str:
     return money(x).replace("$", "\\$")
 
 
-st.set_page_config(page_title="HealthMatch AI", layout="wide")
-st.title("HealthMatch AI")
-st.markdown("Find the Illinois health plan that fits **the care you will likely need**, "
-            "not just the lowest price.")
-st.caption(DISCLAIMER)
+def meaning(text: str) -> None:
+    st.markdown(f":orange-background[**What this means:** {text}]")
+
+
+def why(text: str) -> None:
+    st.caption(f"Why we ask: {text}")
+
+
+st.set_page_config(page_title="HealthMatch AI")
+ss = st.session_state
+# Answers live in session state; re-saving them keeps them when their step is not on screen.
+for key, value in DEFAULTS.items():
+    ss[key] = ss.get(key, value)
+ss.setdefault("nav", STEPS[0])
 
 try:
     art = artifacts()
 except FileNotFoundError as err:
     st.error(str(err))
     st.stop()
-
-if "sample" not in st.session_state:         # first visit: start from a sample person
-    st.session_state.sample = FIRST_SAMPLE
-    apply_sample()
-for key, value in DEFAULTS.items():
-    st.session_state.setdefault(key, value)
-
 counties = dict(zip(art.counties.county_fips, art.counties.county_name, strict=True))
-profile_tab, outlook_tab, plans_tab, why_tab = st.tabs(
-    ["1 · Your profile", "2 · Your care outlook", "3 · Your best plans", "4 · Why this result"])
 
-# ---- 1. Profile
-with profile_tab:
-    st.selectbox("Start from a sample person (invented examples), or pick your own answers",
+with st.sidebar:
+    st.title("HealthMatch AI")
+    st.radio("Steps", STEPS, key="nav")
+    st.caption(DISCLAIMER)
+
+step = STEPS.index(ss.nav)
+st.progress((step + 1) / len(STEPS), text=f"Step {step + 1} of {len(STEPS)}")
+
+if step == 0:
+    st.header("Find the health plan that fits you")
+    st.markdown("Choosing a health plan is hard: the cheapest monthly price can cost you more if you get "
+                "sick. This tool helps you pick a plan for **2026 in Illinois** based on the care you will "
+                "likely need.")
+    st.markdown("**How it works (about 2 minutes):**\n"
+                "1. Answer a few questions about you and your health.\n"
+                "2. See 4 simple predictions about next year's care, one per page.\n"
+                "3. Get the plan with the lowest expected total cost for you.")
+    meaning("this is a class research project, not advice. Nothing you enter is saved.")
+    st.markdown("Press **Next** to begin. You can go **Back** or jump to any step in the list on the left.")
+
+elif step == 1:
+    st.header("About you")
+    why("age and where you live set your monthly price; age and sex also shape the care people usually need.")
+    st.selectbox("Not sure what to enter? Pick a made-up sample person to see how it works",
                  [OWN, *SAMPLES], key="sample", on_change=apply_sample)
-    about, conditions_col, feel = st.columns(3)
-    with about, st.container(border=True):
-        st.subheader("About you")
-        st.number_input("Age", min_value=MIN_AGE, max_value=MAX_AGE, step=1, key="age")
-        st.radio("Sex", ["Female", "Male"], key="sex", horizontal=True)
-        st.selectbox("Illinois county", sorted(counties, key=counties.get), format_func=counties.get,
-                     key="county")
-    with conditions_col, st.container(border=True):
-        st.subheader("Conditions a doctor told you about")
-        left, right = st.columns(2)
-        for i, (code, label) in enumerate(CONDITION_LABELS.items()):
-            (left if i % 2 == 0 else right).checkbox(label, key=code)
-    with feel, st.container(border=True):
-        st.subheader("How you are doing")
-        st.select_slider("Physical health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get,
-                         key="physical")
-        st.select_slider("Mental health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get,
-                         key="mental")
-        st.checkbox("I need help with daily activities (bathing, dressing)", key="daily")
-        st.checkbox("I need help with everyday tasks (bills, medicines, shopping)", key="tasks")
-        st.checkbox("My health limits work, housework or school", key="limited")
-    st.markdown(":orange-background[Results update as you change answers. Open sections 2 to 4 to see them.]")
+    st.number_input("Your age", min_value=MIN_AGE, max_value=MAX_AGE, step=1, key="age",
+                    help="Ages 18 to 64. At 65 most people move to Medicare.")
+    st.radio("Sex", ["Female", "Male"], key="sex", horizontal=True)
+    st.selectbox("Your Illinois county", sorted(counties, key=counties.get), format_func=counties.get,
+                 key="county", help="Plans and prices differ by county.")
 
-ss = st.session_state
-try:
-    person = Profile(age=int(ss.age), sex=2 if ss.sex == "Female" else 1,
-                     conditions=frozenset(c for c in CONDITION_LABELS if ss[c]),
-                     physical_health=int(ss.physical), mental_health=int(ss.mental),
-                     needs_daily_help=bool(ss.daily), needs_task_help=bool(ss.tasks),
-                     activity_limited=bool(ss.limited))
-except ValueError as err:
-    st.error(f"Please check your answers: {err}")
-    st.stop()
-rec = recommend(person, ss.county, art)
-cut = art.cutoffs
-tier_range = {"low": f"up to {cash(cut['tier_low_max'])} a year",
-              "moderate": f"{cash(cut['tier_low_max'])} to {cash(cut['tier_mid_max'])} a year",
-              "high": f"over {cash(cut['tier_mid_max'])} a year"}
-
-# ---- 2. Care outlook
-with outlook_tab:
-    st.subheader("What next year of care may look like")
-    a, b, c, d = st.columns(4)
-    a.metric("Expected care cost", money(rec.predicted_spend), help="All payers, 2024 dollars")
-    b.metric("Chance of any paid care", f"{rec.any_spend_probability:.0%}")
-    c.metric("Care-need level", rec.tier.capitalize(), help=tier_range[rec.tier])
-    d.metric("Chance of a very costly year", f"{rec.very_high_probability:.0%}",
-             help=f"Top 10% of spenders: {cash(cut['very_high_min'])} or more")
-    st.markdown(f":orange-background[**In short:** most likely a **{rec.tier}**-need year "
-                f"({tier_range[rec.tier]}), with a {rec.tier_probabilities[rec.tier]:.0%} chance.]")
-    st.markdown("**Chance of each care-need level**")
-    levels = pd.DataFrame({"Level": [t.capitalize() for t in rec.tier_probabilities],
-                           "Chance": list(rec.tier_probabilities.values())})
-    st.bar_chart(levels, x="Level", y="Chance", color=NAVY, horizontal=True, height=220, sort=False)
-    st.caption("Big medical bills are often surprises (an accident, a new diagnosis), so treat the dollar "
-               "figure as a rough guide. The plan ranking uses the chances above, not the single number.")
-
-# ---- 3. Best plans
-with plans_tab:
-    if rec.plans.empty:
-        st.warning("No plans found for this county and age. Try another county.")
-    else:
-        st.subheader(f"Your three best plans in {counties[ss.county]} County")
-        if rec.savings_vs_lowest_premium >= 1:
-            st.markdown(f"### :orange[Save about {cash(rec.savings_vs_lowest_premium)} a year] "
-                        "compared with the lowest-premium plan")
-        else:
-            st.markdown("### :orange[The lowest-premium plan is already your best choice]")
-        for rank, (col, plan) in enumerate(zip(st.columns(3), rec.top3.itertuples(), strict=False), start=1):
-            with col, st.container(border=True):
-                st.markdown(f"**#{rank} · {plan.metal_level} {plan.plan_type}**")
-                st.markdown(plan.plan_name)
-                st.metric("Expected yearly total", money(plan.expected_total))
-                st.markdown(f"Premium {cash(plan.monthly_premium)} / month  \n"
-                            f"Deductible {cash(plan.deductible)}  \n"
-                            f"Max out-of-pocket {cash(plan.moop)}")
-        low = rec.lowest_premium
-        with st.container(border=True):
-            st.markdown(f"**For comparison, the lowest-premium plan:** {low.plan_name} ({low.metal_level}) · "
-                        f"{cash(low.monthly_premium)} / month · deductible {cash(low.deductible)} · "
-                        f"expected yearly total **{cash(low.expected_total)}**")
-        st.markdown("**Explore all plans**")
-        metals = st.multiselect("Metal level", sorted(rec.plans.metal_level.unique()),
-                                default=sorted(rec.plans.metal_level.unique()))
-        shown = rec.plans[rec.plans.metal_level.isin(metals)]
-        st.dataframe(shown[list(TABLE)].rename(columns=TABLE), hide_index=True, width="stretch",
-                     column_config={v: st.column_config.NumberColumn(format="$%.0f") for v in MONEY_COLUMNS})
-        st.caption(f"{len(shown)} of {len(rec.plans)} plans. Expected yearly total = 12 × premium + expected "
-                   "out-of-pocket. Full-price premiums (no tax credit), non-tobacco rates, in-network care, "
-                   "copays not counted.")
-
-# ---- 4. Why
-with why_tab:
+elif step == 2:
+    st.header("Your health")
+    why("people with ongoing conditions usually need more care, and that changes which plan is cheapest.")
+    st.markdown("**Tick any condition a doctor has told you about.** Leave the rest empty.")
     left, right = st.columns(2)
-    with left, st.container(border=True):
-        st.subheader("What moves your cost estimate")
-        if rec.top_factors:
-            factors = pd.DataFrame({"Answer": [factor_label(n, person) for n, _ in rec.top_factors],
-                                    "Push": [v for _, v in rec.top_factors]})
-            st.bar_chart(factors, x="Answer", y="Push", color=NAVY, horizontal=True, height=260, sort=False)
-            st.caption("Right = raises the estimate, left = lowers it. Read the order and direction, not the "
-                       "size (the model works on a log scale).")
-    with right, st.container(border=True):
-        st.subheader("How plans are ranked")
-        st.markdown("1. Four models read your answers.\n"
-                    "2. They give the chance of a low, moderate or high care year.\n"
-                    "3. For each plan: **12 × premium + expected out-of-pocket** over those chances.\n"
-                    "4. Cheapest expected total first.")
-        st.markdown(":orange-background[Tested on 4,183 people: in Cook County it saved about \\$470 a year "
-                    "per adult compared with always buying the lowest premium.]")
-    st.caption("Trained on about 30,000 people in the MEPS survey, 2023 + 2024. Spending includes dental and "
-               "vision. Your answers are not saved.")
+    for i, (code, label) in enumerate(CONDITION_LABELS.items()):
+        (left if i % 2 == 0 else right).checkbox(label, key=code)
+    st.markdown("**In general, how is your health?**")
+    st.select_slider("Physical health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get,
+                     key="physical")
+    st.select_slider("Mental health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get, key="mental")
+    st.checkbox("I need help with daily activities (bathing, dressing)", key="daily")
+    st.checkbox("I need help with everyday tasks (bills, medicines, shopping)", key="tasks")
+    st.checkbox("My health limits work, housework or school", key="limited")
+
+else:
+    try:
+        person = Profile(age=int(ss.age), sex=2 if ss.sex == "Female" else 1,
+                         conditions=frozenset(c for c in CONDITION_LABELS if ss[c]),
+                         physical_health=int(ss.physical), mental_health=int(ss.mental),
+                         needs_daily_help=bool(ss.daily), needs_task_help=bool(ss.tasks),
+                         activity_limited=bool(ss.limited))
+    except ValueError as err:
+        st.error(f"Please go back and check your answers: {err}")
+        st.stop()
+    rec = recommend(person, ss.county, art, explain=False)
+    cut = art.cutoffs
+
+    if step == 3:
+        st.header("Task 1: How much might your care cost in a year?")
+        st.metric("Estimated yearly care cost (all payers)", money(rec.predicted_spend))
+        meaning("a rough guide. Big bills often come from surprises, like an accident, so the next steps "
+                "look at chances instead of one number.")
+    elif step == 4:
+        st.header("Task 2: Will you use any paid care next year?")
+        st.metric("Chance of using some paid care", f"{rec.any_spend_probability:.0%}")
+        meaning(f"about {round(rec.any_spend_probability * 10)} in 10 people like you see a doctor, fill a "
+                "prescription or get other paid care in a year.")
+    elif step == 5:
+        st.header("Task 3: How much care will you likely need?")
+        st.metric("Most likely care level", rec.tier.capitalize())
+        ranges = {"low": f"up to {cash(cut['tier_low_max'])}",
+                  "moderate": f"{cash(cut['tier_low_max'])} to {cash(cut['tier_mid_max'])}",
+                  "high": f"over {cash(cut['tier_mid_max'])}"}
+        for col, (tier, chance) in zip(st.columns(3), rec.tier_probabilities.items(), strict=True):
+            col.markdown(f"**{tier.capitalize()}** ({ranges[tier]} a year)  \n{chance:.0%} chance")
+        meaning("these three chances are what picks your plan in the last step.")
+    elif step == 6:
+        st.header("Task 4: Could next year be a very costly one?")
+        st.metric("Chance of being in the top 10% of spenders", f"{rec.very_high_probability:.0%}")
+        meaning(f"the top 10% spend {cash(cut['very_high_min'])} or more in a year. A higher chance makes "
+                "plans with a low out-of-pocket limit worth more.")
+    else:
+        st.header(f"Task 5: Your best plan in {counties[ss.county]} County")
+        if rec.plans.empty:
+            st.warning("No plans found for this county and age. Go back to step 1 and pick another county.")
+            st.stop()
+        best, low = rec.plans.iloc[0], rec.lowest_premium
+        st.metric("Recommended plan", best.plan_name)
+        st.markdown(f"{best.metal_level} {best.plan_type} · {cash(best.monthly_premium)} a month · "
+                    f"expected total **{cash(best.expected_total)} a year** (premiums + your share of bills)")
+        if rec.savings_vs_lowest_premium >= 1:
+            meaning(f"about **{cash(rec.savings_vs_lowest_premium)} a year less** than the cheapest-premium "
+                    f"plan ({low.plan_name}, {cash(low.monthly_premium)} a month), once likely bills "
+                    "are counted.")
+        else:
+            meaning("the cheapest-premium plan is also your best choice.")
+        with st.expander("What do these words mean?"):
+            st.markdown("- **Premium**: what you pay every month to have the plan.\n"
+                        "- **Your share of bills**: what you still pay when you get care (deductible and "
+                        "coinsurance), up to the plan's yearly limit.\n"
+                        "- **Expected total**: 12 months of premium plus the bills you are likely to pay, "
+                        "based on Tasks 1 to 4.\n"
+                        "- **Gold, Silver, Bronze**: Gold costs more each month but pays more of your bills.")
+        with st.expander("See the next two options"):
+            for plan in rec.plans.iloc[1:3].itertuples():
+                st.markdown(f"**{plan.plan_name}** · {plan.metal_level} · {cash(plan.monthly_premium)} "
+                            f"a month · expected {cash(plan.expected_total)} a year")
 
 st.divider()
-st.caption(DISCLAIMER)
+back, _, nxt = st.columns([1, 2, 1])
+back.button("← Back", key="back", on_click=go, args=(-1,), disabled=step == 0, width="stretch")
+if step < len(STEPS) - 1:
+    nxt.button("Next →", key="next", type="primary", on_click=go, args=(1,), width="stretch")
+else:
+    nxt.button("Start over", key="restart", type="primary", on_click=restart, width="stretch")

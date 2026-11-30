@@ -4,10 +4,10 @@ pytest.importorskip("streamlit")
 from streamlit.testing.v1 import AppTest  # noqa: E402
 
 from healthmatch.paths import ROOT  # noqa: E402
-from healthmatch.recommend import DISCLAIMER  # noqa: E402
 
 APP = str(ROOT / "app" / "streamlit_app.py")
 pytestmark = pytest.mark.data            # needs the files in artifacts/models/
+SAMPLE = "45, diabetes + high blood pressure, Cook"
 
 
 @pytest.fixture
@@ -15,29 +15,36 @@ def app():
     return AppTest.from_file(APP, default_timeout=90).run()
 
 
-def test_four_sections_and_disclaimer(app):
+def next_step(app):
+    app.button(key="next").click().run()
     assert not app.exception
-    assert len(app.tabs) == 4
-    assert any(c.value == DISCLAIMER for c in app.caption)
+
+
+def test_starts_on_step_one(app):
+    assert not app.exception
+    assert app.radio(key="nav").value == "Start here"
+    assert len(app.radio(key="nav").options) == 8                    # start + 2 question steps + 5 tasks
+    next_step(app)
     assert len(app.selectbox(key="county").options) == 102
 
 
-def test_starts_on_a_sample_with_three_plans(app):
-    assert app.checkbox(key="DIABDX_M18").value and app.number_input(key="age").value == 45
-    assert len(app.dataframe) == 1 and len(app.dataframe[0].value) >= 3
-    assert any("Save about" in m.value for m in app.markdown)
+def test_walk_through_all_steps_with_a_sample(app):
+    next_step(app)
+    app.selectbox(key="sample").set_value(SAMPLE).run()
+    assert app.number_input(key="age").value == 45
+    next_step(app)
+    assert app.checkbox(key="DIABDX_M18").value                       # answers survive moving between steps
+    headers = []
+    for _ in range(5):
+        next_step(app)
+        headers.append(app.header[0].value)
+    assert [h.split(":")[0] for h in headers] == [f"Task {i}" for i in range(1, 6)]
+    assert app.metric[0].value                                        # a recommended plan is shown
+    app.button(key="restart").click().run()
+    assert app.radio(key="nav").value == "Start here"
 
 
-def test_picking_a_sample_fills_the_answers(app):
-    app.selectbox(key="sample").set_value("36, asthma, Champaign").run()
-    assert not app.exception
-    assert app.number_input(key="age").value == 36 and app.checkbox(key="ASTHDX").value
-    assert not app.checkbox(key="DIABDX_M18").value and app.selectbox(key="county").value == "17019"
-
-
-def test_changing_an_answer_updates_results(app):
-    before = app.metric[0].value
-    app.selectbox(key="sample").set_value("My own answers").run()
-    app.checkbox(key="DIABDX_M18").uncheck().run()
-    app.checkbox(key="HIBPDX").uncheck().run()
-    assert not app.exception and app.metric[0].value != before
+def test_back_button(app):
+    next_step(app)
+    app.button(key="back").click().run()
+    assert app.radio(key="nav").value == "Start here"

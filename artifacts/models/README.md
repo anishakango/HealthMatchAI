@@ -7,10 +7,10 @@ missing, the app stops with a message telling you to run `python -m healthmatch.
 
 | File | Answers the question | Why the app needs it |
 |---|---|---|
-| `spend.joblib` | How many dollars will this person spend in a year? | Shows "Expected care cost"; also explains which answers raise or lower the estimate (section 4) |
-| `any_spend.joblib` | Will they spend anything at all? | Shows "Chance of any paid care" |
-| `tier.joblib` | Low, moderate or high care year? (gives a chance for each) | **Ranks the plans.** The chances weight each plan's expected out-of-pocket cost |
-| `very_high.joblib` | Will this be a top-10% year? | Shows "Chance of a very costly year" |
+| `spend.joblib` | How many dollars will this person spend in a year? | Task 1 page: estimated yearly care cost |
+| `any_spend.joblib` | Will they spend anything at all? | Task 2 page: chance of using any paid care |
+| `tier.joblib` | Low, moderate or high care year? (gives a chance for each) | Task 3 page, and **ranks the plans** (Task 5): the chances weight each plan's expected out-of-pocket cost |
+| `very_high.joblib` | Will this be a top-10% year? | Task 4 page: chance of a very costly year |
 
 Each file holds the whole recipe: fill in blanks, scale numbers, then the model. So the app passes raw answers.
 
@@ -20,7 +20,7 @@ Each file holds the whole recipe: fill in blanks, scale numbers, then the model.
 |---|---|---|
 | `model_meta.json` | Each model's type, settings, input list and test scores | Tells the app which 21 inputs each model expects, in which order |
 | `cutoffs.json` | Dollar lines: low up to $668, moderate up to $4,758, top 10% from $21,999 (2024 dollars) | Turns "high" into a plain dollar range on the page |
-| `shap_background.parquet` | 100 typical training people | The "average person" that the explanation compares you with |
+| `shap_background.parquet` | 100 typical training people | The "average person" for explanations; kept for the report, not shown in the app now |
 | `run_info.json` | Code version, library versions, rows used | Not loaded by the app; proves which run made these files |
 
 ## Plan files (from the CMS Illinois 2026 data)

@@ -148,8 +148,8 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 | U5 | Deployment | **Default**: run locally; if deployed, private | Private graded coursework | README |
 
 | U6 | App ranks plans by **expected cost** over the tier chances (the RQ2 winner, E18), not by the single dollar estimate; shows the dollar estimate only as information | Settled (2026-11-29) | Same rule the test showed saves money | `recommend.rank_by_expected_cost` |
-| U7 | Four sections (tabs): profile, care outlook, best plans, why; 4 invented sample people; results update live; light navy theme with a few orange highlights | **User, 2026-11-29** | Simple and interactive for a class demo | `app/streamlit_app.py`, `.streamlit/config.toml` |
-| U8 | The "why" chart leaves out region (the same for everyone in Illinois) and shows each answer's value ("Arthritis: no") | Settled (2026-11-29) | A factor nobody can change explains nothing | `recommend.factor_label` |
+| U7 | The app is a **step-by-step guide** (user, revised 2026-11-29 after "too complicated"): Start here page, 1 About you, 2 Your health, then Task 1 to Task 5 one per page, step list on the left, Back / Next buttons, plain "why we ask" and "what this means" lines; 4 made-up sample people; light navy theme, orange for the "what this means" lines; extra charts and the full plan table removed | **User, 2026-11-29** | Simple to follow without knowing the project | `app/streamlit_app.py`, `.streamlit/config.toml` |
+| U8 | (Not shown in the app since the U7 revision.) The "why" factors leave out region (the same for everyone in Illinois) and shows each answer's value ("Arthritis: no") | Settled (2026-11-29) | A factor nobody can change explains nothing | `recommend.factor_label` |
 ## 7. Changes from the proposal (running list for PR2.2 report topic 2)
 
 | Change | Reason |
@@ -182,6 +182,9 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 | O10 | Deploy the UI | Local only | Phase 5 |
 
 ## 9. Decision log (newest first)
+
+- **2026-11-29** User found the 4-tab app too complicated: rebuilt as a step-by-step guide (U7 revised), the 5
+  tasks one per page, start page and plain help text added.
 
 - **2026-11-29** Phase 5 app built (U6 to U8): `recommend.py`, Streamlit app with 4 tabs and sample people,
   `artifacts/models/README.md` (why each file is needed), 16 tests pass. Streamlit pinned 1.66.1.
