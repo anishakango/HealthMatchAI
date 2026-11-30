@@ -149,6 +149,8 @@ Goal: a local web page where someone enters a health profile and sees prediction
 - [x] **5.3 Outputs.** (2026-11-29) Expected cost, chance of any care, care tier with chances, very-costly-year
       chance, top 3 plans, savings vs lowest premium, all plans with a metal filter, "why" chart, disclaimer top and
       bottom. Revised same day (user: too complicated): a step-by-step guide: start page, 2 question steps, then Tasks 1 to 5 one per page, Back / Next buttons.
+      Selections shown as tags: chips for conditions and limitations, "You selected" lines, "Your
+      answers" panel in the sidebar.
 - [x] **5.4 `src/healthmatch/recommend.py`.** (2026-11-29) `Profile`, `recommend()`; plans ranked by expected cost
       (SUMMARY U6); empty result for an unknown county. Why each model file is needed: `artifacts/models/README.md`.
 - [x] **5.5 `app/streamlit_app.py`.** (2026-11-29) Light navy theme in `.streamlit/config.toml`, orange highlights.

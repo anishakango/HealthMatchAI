@@ -33,7 +33,8 @@ def test_walk_through_all_steps_with_a_sample(app):
     app.selectbox(key="sample").set_value(SAMPLE).run()
     assert app.number_input(key="age").value == 45
     next_step(app)
-    assert app.checkbox(key="DIABDX_M18").value                       # answers survive moving between steps
+    assert set(app.session_state["conditions"]) == {"DIABDX_M18", "HIBPDX"}   # answers survive between steps
+    assert any("Diabetes" in m.value for m in app.sidebar.markdown)                 # shown as tags
     headers = []
     for _ in range(5):
         next_step(app)

@@ -20,8 +20,11 @@ from healthmatch.schema import CONDITION_LABELS, RATING_LABELS
 STEPS = ["Start here", "1. About you", "2. Your health", "Task 1 · Yearly cost", "Task 2 · Any care?",
          "Task 3 · Care level", "Task 4 · Very costly year?", "Task 5 · Best plan"]
 OWN = "No sample, I will answer myself"
+LIMITS = {"daily": "Need help with daily activities (bathing, dressing)",
+          "tasks": "Need help with everyday tasks (bills, medicines, shopping)",
+          "limited": "Health limits work, housework or school"}
 DEFAULTS = {"sample": OWN, "age": 40, "sex": "Female", "county": "17031", "physical": 3, "mental": 3,
-            "daily": False, "tasks": False, "limited": False, **dict.fromkeys(CONDITION_LABELS, False)}
+            "conditions": [], "limits": []}
 
 
 @st.cache_resource          # load the models once per server, not on every click
@@ -42,11 +45,12 @@ def apply_sample() -> None:
     if st.session_state.sample == OWN:
         return
     p, county = sample(st.session_state.sample)
+    flags = {"daily": p.needs_daily_help, "tasks": p.needs_task_help, "limited": p.activity_limited}
     st.session_state.update({
         "age": p.age, "sex": "Female" if p.sex == 2 else "Male", "county": county,
-        "physical": p.physical_health, "mental": p.mental_health, "daily": p.needs_daily_help,
-        "tasks": p.needs_task_help, "limited": p.activity_limited,
-        **{c: c in p.conditions for c in CONDITION_LABELS}})
+        "physical": p.physical_health, "mental": p.mental_health,
+        "conditions": [c for c in CONDITION_LABELS if c in p.conditions],
+        "limits": [k for k, on in flags.items() if on]})
 
 
 def money(x: float) -> str:
@@ -66,6 +70,23 @@ def why(text: str) -> None:
     st.caption(f"Why we ask: {text}")
 
 
+def tags(labels: list[str], color: str = "blue") -> str:
+    """Selections as coloured tags, e.g. :blue-badge[Age 45]."""
+    return " ".join(f":{color}-badge[{label}]" for label in labels)
+
+
+def you_selected(labels: list[str], none: str) -> None:
+    st.markdown(f"✓ **You selected:** {tags(labels, 'orange')}" if labels else f"✓ {none}")
+
+
+def answer_tags() -> list[str]:
+    """Every answer so far, as short tag texts for the sidebar."""
+    return [f"Age {ss.age}", ss.sex, f"{counties[ss.county]} County",
+            *(CONDITION_LABELS[c] for c in ss.conditions),
+            f"Physical: {RATING_LABELS[ss.physical]}", f"Mental: {RATING_LABELS[ss.mental]}",
+            *(LIMITS[k] for k in ss.limits)]
+
+
 st.set_page_config(page_title="HealthMatch AI")
 ss = st.session_state
 # Answers live in session state; re-saving them keeps them when their step is not on screen.
@@ -83,6 +104,9 @@ counties = dict(zip(art.counties.county_fips, art.counties.county_name, strict=T
 with st.sidebar:
     st.title("HealthMatch AI")
     st.radio("Steps", STEPS, key="nav")
+    st.markdown("**Your answers**")
+    st.markdown(tags(answer_tags()))
+    st.caption("Change any answer by going back to step 1 or 2.")
     st.caption(DISCLAIMER)
 
 step = STEPS.index(ss.nav)
@@ -110,34 +134,43 @@ elif step == 1:
     st.radio("Sex", ["Female", "Male"], key="sex", horizontal=True)
     st.selectbox("Your Illinois county", sorted(counties, key=counties.get), format_func=counties.get,
                  key="county", help="Plans and prices differ by county.")
+    you_selected([f"Age {ss.age}", ss.sex, f"{counties[ss.county]} County"], "")
+    st.caption(f"Your monthly prices will be the ones a {ss.age}-year-old pays in "
+               f"{counties[ss.county]} County.")
 
 elif step == 2:
     st.header("Your health")
     why("people with ongoing conditions usually need more care, and that changes which plan is cheapest.")
-    st.markdown("**Tick any condition a doctor has told you about.** Leave the rest empty.")
-    left, right = st.columns(2)
-    for i, (code, label) in enumerate(CONDITION_LABELS.items()):
-        (left if i % 2 == 0 else right).checkbox(label, key=code)
+    st.pills("**Click every condition a doctor has told you about.** Click again to remove it.",
+             list(CONDITION_LABELS), format_func=CONDITION_LABELS.get, selection_mode="multi",
+             key="conditions")
+    count = len(ss.conditions)
+    you_selected([CONDITION_LABELS[c] for c in ss.conditions], "No conditions selected.")
+    if count:
+        st.caption(f"{count} condition{'s' if count > 1 else ''}: people with more conditions usually need "
+                   "more care during the year.")
     st.markdown("**In general, how is your health?**")
     st.select_slider("Physical health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get,
                      key="physical")
     st.select_slider("Mental health", options=[1, 2, 3, 4, 5], format_func=RATING_LABELS.get, key="mental")
-    st.checkbox("I need help with daily activities (bathing, dressing)", key="daily")
-    st.checkbox("I need help with everyday tasks (bills, medicines, shopping)", key="tasks")
-    st.checkbox("My health limits work, housework or school", key="limited")
+    you_selected([f"Physical: {RATING_LABELS[ss.physical]}", f"Mental: {RATING_LABELS[ss.mental]}"], "")
+    st.pills("**Does any of these apply to you?** Click all that apply.", list(LIMITS),
+             format_func=LIMITS.get, selection_mode="multi", key="limits")
+    you_selected([LIMITS[k] for k in ss.limits], "None of these apply.")
 
 else:
     try:
         person = Profile(age=int(ss.age), sex=2 if ss.sex == "Female" else 1,
-                         conditions=frozenset(c for c in CONDITION_LABELS if ss[c]),
+                         conditions=frozenset(ss.conditions),
                          physical_health=int(ss.physical), mental_health=int(ss.mental),
-                         needs_daily_help=bool(ss.daily), needs_task_help=bool(ss.tasks),
-                         activity_limited=bool(ss.limited))
+                         needs_daily_help="daily" in ss.limits, needs_task_help="tasks" in ss.limits,
+                         activity_limited="limited" in ss.limits)
     except ValueError as err:
         st.error(f"Please go back and check your answers: {err}")
         st.stop()
     rec = recommend(person, ss.county, art, explain=False)
     cut = art.cutoffs
+    st.caption("Based on your answers: " + tags(answer_tags()))
 
     if step == 3:
         st.header("Task 1: How much might your care cost in a year?")

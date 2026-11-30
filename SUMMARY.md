@@ -183,6 +183,9 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 
 ## 9. Decision log (newest first)
 
+- **2026-11-29** User: make selections visible. Conditions and limitations are now click-to-select chips; each
+  question shows "You selected" tags; a "Your answers" tag panel stays in the sidebar on every step (U7).
+
 - **2026-11-29** User found the 4-tab app too complicated: rebuilt as a step-by-step guide (U7 revised), the 5
   tasks one per page, start page and plain help text added.
 
