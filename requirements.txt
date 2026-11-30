@@ -1,0 +1,10 @@
+# Streamlit Community Cloud installs this file. Versions match the ones the saved models were built with
+# (artifacts/models/run_info.json): a different scikit-learn can fail to load the .joblib files.
+streamlit==1.66.1
+scikit-learn==1.9.1
+scipy==1.18.1
+numpy==2.5.5
+pandas==3.1.1
+pyarrow==26.0.1
+joblib==1.6.0
+shap==0.54.1

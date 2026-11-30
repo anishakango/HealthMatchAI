@@ -162,6 +162,9 @@ Goal: a local web page where someone enters a health profile and sees prediction
 - [x] **5.9 Commit.** (2026-11-29)
 - [x] **5.10 Analytics charts.** (2026-11-30, X5) `python -m healthmatch.analytics` -> 8 MEPS + 6 CMS charts in
   `reports/analytics/`, explained in `reports/analytics/README.md`; test `tests/test_analytics.py`.
+- [x] **5.11 Hosting prep.** (2026-11-30, U9) `requirements.txt` pinned to the model versions; app finds `src/`
+  itself; clean-venv check passes. Steps in `README.md`.
+- [ ] **5.12 Deploy** on share.streamlit.io (repo owner signs in) and invite viewers.
 
 ## Final deliverable: PR2.2 report
 

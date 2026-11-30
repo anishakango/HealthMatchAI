@@ -151,6 +151,7 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 | U6 | App ranks plans by **expected cost** over the tier chances (the RQ2 winner, E18), not by the single dollar estimate; shows the dollar estimate only as information | Settled (2026-11-29) | Same rule the test showed saves money | `recommend.rank_by_expected_cost` |
 | U7 | The app is a **step-by-step guide** (user, revised 2026-11-29 after "too complicated"): Start here page, 1 About you, 2 Your health, then Task 1 to Task 5 one per page, step list on the left, Back / Next buttons, plain "why we ask" and "what this means" lines; 4 made-up sample people; light navy theme, orange for the "what this means" lines; extra charts and the full plan table removed | **User, 2026-11-29** | Simple to follow without knowing the project | `app/streamlit_app.py`, `.streamlit/config.toml` |
 | U8 | (Not shown in the app since the U7 revision.) The "why" factors leave out region (the same for everyone in Illinois) and shows each answer's value ("Arthritis: no") | Settled (2026-11-29) | A factor nobody can change explains nothing | `recommend.factor_label` |
+| U9 | Hosted on **Streamlit Community Cloud** as a private app (viewers invited by email) from the private repo; `requirements.txt` pins the exact versions the models were saved with; the app adds `src/` to its own path | **User, 2026-11-30** | Free, made for Streamlit, keeps graded work private, sign-in by default | `requirements.txt`, `app/streamlit_app.py`, `README.md` |
 ## 7. Changes from the proposal (running list for PR2.2 report topic 2)
 
 | Change | Reason |
@@ -184,6 +185,8 @@ Chosen from the Spearman correlation check on **pooled training rows only** (`py
 
 ## 9. Decision log (newest first)
 
+- **2026-11-30** User: host the app on Streamlit Community Cloud (U9). Repo prepared and checked with a clean
+  install and no PYTHONPATH (walks to Task 5). Deploy click is done by the repo owner on share.streamlit.io.
 - **2026-11-30** User: more analytics visuals for MEPS and CMS in a separate folder. 14 charts in
   `reports/analytics/` (X5). New facts: 2024 median spending $2,017 vs $1,859 in 2023 (2024 dollars); top 1% hold
   20% of dollars; Cook has the lowest Silver premium of the 13 areas and Champaign (area 9) the highest; in Cook the

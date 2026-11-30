@@ -1,11 +1,17 @@
-"""HealthMatch AI research prototype.  Run:  PYTHONPATH=src streamlit run app/streamlit_app.py
+"""HealthMatch AI research prototype.  Run:  streamlit run app/streamlit_app.py  (hosting: README.md)
 
 A step-by-step guide: a start page, 2 steps of questions, then the 5 project tasks one after another.
 The page stores nothing and logs no health answers (STEPS 5.6). All logic lives in healthmatch.recommend.
 """
+import sys
+from pathlib import Path
+
 import streamlit as st
 
-from healthmatch.recommend import (
+# Hosted runs (Streamlit Community Cloud) have no PYTHONPATH=src, so add it here.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from healthmatch.recommend import (  # noqa: E402
     DISCLAIMER,
     MAX_AGE,
     MIN_AGE,
@@ -15,7 +21,7 @@ from healthmatch.recommend import (
     recommend,
     sample,
 )
-from healthmatch.schema import CONDITION_LABELS, RATING_LABELS
+from healthmatch.schema import CONDITION_LABELS, RATING_LABELS  # noqa: E402
 
 STEPS = ["Start here", "1. About you", "2. Your health", "Task 1 · Yearly cost", "Task 2 · Any care?",
          "Task 3 · Care level", "Task 4 · Very costly year?", "Task 5 · Best plan"]
